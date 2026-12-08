@@ -3,379 +3,42 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Unit 6 · Lecture 2 · React Bootstrap</title>
-<link rel="stylesheet" href="../shared/deck.css?v=2">
-<link rel="stylesheet" href="../shared/filetree.css?v=2">
-<link rel="stylesheet" href="../shared/livepad.css?v=9">
+<meta name="robots" content="noindex">
+<link rel="canonical" href="https://codeplatoon.github.io/se-immersive-live-slides/intro-react/lecture-10-bootstrap/slides.html">
+<title>Moved · Code Platoon Lectures</title>
 <style>
-  .slide.code { padding: 60px 64px 36px; }
-  .slide.code h2 { font-size: 44px; margin: 0; display: flex; align-items: baseline; gap: 18px; }
-  .slide.code h2 .say { font: 500 22px var(--mono); color: var(--muted); }
-  .slide.code .livepad { flex: 1; height: auto; min-height: 0; }
-  .loop { display: flex; gap: 18px; align-items: center; font: 700 30px var(--mono); }
-  .loop div { padding: 18px 26px; border-radius: 10px; border: 3px solid var(--ink); }
-  .loop .r { background: #fde2e1; } .loop .g { background: #dcf5e4; } .loop .b { background: #e3ecff; }
-  .loop span { color: var(--muted); }
-  .docs { display: flex; flex-direction: column; gap: 10px; }
-  .docs-tabs { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
-  .docs-tabs button { font: 600 19px/1 Inter, system-ui, sans-serif; padding: 9px 14px; border-radius: 8px; border: 2px solid #1b2230; background: #fff; color: #1b2230; cursor: pointer; }
-  .docs-tabs button.on { background: #1b2230; color: #fff; }
-  .docs-tabs a { margin-left: auto; font: 600 18px Inter, system-ui, sans-serif; color: #2552c9; }
-  .docs iframe { width: 100%; height: 560px; border: 2px solid #1b2230; border-radius: 10px; background: #fff; }
-  .docs .url { font: 500 17px 'JetBrains Mono', monospace; color: #5b6577; }
+:root { --on-accent:#fff; --bg:#f6f7f9; --card:#fff; --ink:#1b2230; --muted:#5b6475; --accent:#1f5eff; --line:#dde1e8; }
+@media (prefers-color-scheme: dark) { :root { --bg:#12151b; --card:#1b2029; --ink:#e8ebf1; --muted:#9aa3b2; --accent:#7ea2ff; --line:#2c3341; --on-accent:#0b1020; } }
+* { box-sizing: border-box; }
+body { margin:0; min-height:100vh; display:grid; place-items:center; background:var(--bg); color:var(--ink);
+       font: 18px/1.55 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; padding:16px; }
+main { max-width:640px; width:100%; background:var(--card); border:1px solid var(--line); border-radius:14px; padding:36px 32px; }
+.tag { display:inline-block; font-size:13px; font-weight:600; letter-spacing:.06em; text-transform:uppercase; color:var(--accent); margin-bottom:8px; }
+h1 { font-size:30px; line-height:1.2; margin:0 0 12px; }
+p { margin:0 0 16px; color:var(--muted); }
+a.go { display:block; margin:20px 0; padding:16px 18px; border-radius:10px; background:var(--accent); color:var(--on-accent); text-decoration:none;
+       font-weight:600; word-break:break-all; }
+a.go:hover { filter:brightness(1.08); }
+.old { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size:14px; text-decoration:line-through; color:var(--muted); word-break:break-all; }
+.hub { font-size:16px; }
+.hub a { color:var(--accent); }
 </style>
 </head>
-<body data-minutes="40">
-<div class="stage">
-
-<section class="slide title" data-seg="Open" data-at="0">
-  <div class="kicker">Front-End · Unit 6: Utility vs Component Libraries · Lecture 2 of 2</div>
-  <h1>React Bootstrap: finished components for the whole app.</h1>
-  <p class="sub">Every component becomes React Bootstrap; Tailwind keeps the layout. A test catches the clash.</p>
-  <aside class="notes">
-    <p class="plan"><b>The plan:</b> Today we add React Bootstrap, catch a real style clash with a test, and rebuild every component with Bootstrap. Tailwind keeps only the page layout.</p>
-    <p><b>Before class</b>: <b>Ctrl+Shift+R</b>, <b>F</b>, <b>P</b>. Students: <code>npm install react-bootstrap bootstrap</code>, then rebuild the image.</p>
-  </aside>
-</section>
-
-<section class="slide" data-seg="Concept" data-at="1">
-  <h2>Component libraries vs utility libraries</h2>
-  <table class="dbt small">
-    <tr><th></th><th>Component library (React Bootstrap)</th><th>Utility library (Tailwind)</th></tr>
-    <tr><td>You get</td><td>finished parts: Card, Button, Navbar, Modal</td><td>small classes to build your own</td></tr>
-    <tr><td>You write</td><td>props: <code>variant="danger"</code></td><td>classes: <code>bg-red-600 text-white</code></td></tr>
-    <tr><td>Looks</td><td>"Bootstrap-looking", fast</td><td>your own design, more work</td></tr>
-    <tr><td>Behaviour</td><td>included (dropdowns, modals, keyboard)</td><td>you build it</td></tr>
-  </table>
-  <p class="bottomline">Speed and consistency vs control.</p>
-  <aside class="notes">
-    <p class="plan"><b>The plan:</b> Two kinds of library: finished parts vs small classes to build your own.</p>
-    <p><b>Different from the curriculum</b> (until merged): Bootstrap 5 does not need jQuery; React Bootstrap never did.</p>
-  </aside>
-</section>
-
-<section class="slide" data-seg="Why" data-at="2">
-  <h2>In a real project: pick one</h2>
-  <table class="dbt small">
-    <tr><th>Both in one app means…</th><th>Why it hurts</th></tr>
-    <tr><td><b>Same class names</b>, different CSS</td><td><code>gap-5</code> is 20px in Tailwind, 48px in Bootstrap: one silently wins</td></tr>
-    <tr><td><b>Two resets</b> (Preflight + Reboot)</td><td>both restyle <code>h1</code>, <code>p</code>, <code>button</code>: margins come back</td></tr>
-    <tr><td><b>Two sets of CSS</b> to download</td><td>a slower page</td></tr>
-    <tr><td><b>Two ways</b> to style everything</td><td>the team must know both; the design drifts</td></tr>
-  </table>
-  <p class="bottomline">Today we use both, only to compare them. In your own projects, pick one.</p>
-  <aside class="notes">
-    <p class="plan"><b>The plan:</b> Before we add Bootstrap next to Tailwind: in a real project you pick one, and here is why. We mix them today only to compare them.</p>
-    <p><b>About 1 minute.</b> Point at each row, top to bottom. Say: "We will hit rows 1 and 2 ourselves in a few minutes."</p>
-<table style="border-collapse:collapse;font-size:15px;margin:6px 0">
-<tr><th style="padding:4px 10px;border-bottom:1px solid #34405a;vertical-align:top">Row</th><th style="padding:4px 10px;border-bottom:1px solid #34405a;vertical-align:top">Where they will see it today</th></tr>
-<tr><td style="padding:4px 10px;border-bottom:1px solid #34405a;vertical-align:top">Same class names</td><td style="padding:4px 10px;border-bottom:1px solid #34405a;vertical-align:top">Slide 5: the cards jump from 20px to 48px apart when Bootstrap's CSS loads (the red test). We fix it with <code>@import "tailwindcss" important;</code></td></tr>
-<tr><td style="padding:4px 10px;border-bottom:1px solid #34405a;vertical-align:top">Two resets</td><td style="padding:4px 10px;border-bottom:1px solid #34405a;vertical-align:top">Slide 10: Bootstrap gives headings a bottom margin, so we add <code>mb-0</code></td></tr>
-<tr><td style="padding:4px 10px;border-bottom:1px solid #34405a;vertical-align:top">Two sets of CSS</td><td style="padding:4px 10px;border-bottom:1px solid #34405a;vertical-align:top">Bootstrap's whole stylesheet loads, even the parts we never use</td></tr>
-<tr><td style="padding:4px 10px;border-bottom:1px solid #34405a;vertical-align:top">Two ways to style</td><td style="padding:4px 10px;border-bottom:1px solid #34405a;vertical-align:top">Why we need the rule "one library per component" (slide 7)</td></tr>
-</table>
-    <p><b>Why we do it anyway:</b> the curriculum teaches both in this unit, and the homework is one Tailwind and Bootstrap project. One app makes the comparison fair: the same card, built both ways.</p>
-    <p><b>When you do see both in real life:</b> during a move from one to the other, page by page, for a while. Teams that want Tailwind <b>and</b> finished parts usually pick a Tailwind-based component library (shadcn/ui, daisyUI, Headless UI) instead of Bootstrap.</p>
-    <p>Say: "We put both in one app to compare them. In your own projects, pick one."</p>
-  </aside>
-</section>
-
-<section class="slide" data-seg="Concept" data-at="3">
-  <h2>What is React Bootstrap?</h2>
-  <ul>
-    <li>Bootstrap's components rewritten as <b>React components</b></li>
-    <li><code>bootstrap</code> = the CSS · <code>react-bootstrap</code> = the components</li>
-    <li>One import per component: <code>import Card from 'react-bootstrap/Card'</code></li>
-  </ul>
-  <p class="bottomline">You need both packages: components and their CSS.</p>
-  <aside class="notes">
-    <p class="plan"><b>The plan:</b> What React Bootstrap is: two packages, and one import per component.</p><p>Versions: react-bootstrap 2.10 (3.0 is still beta), bootstrap 5.3.</p></aside>
-</section>
-
-<section class="slide code" data-seg="Code along: install" data-at="5">
-  <h2>Install Bootstrap, keep the Tailwind layout <span class="say">home.cy.js · package.json · main.jsx · index.css</span></h2>
-  <div class="livepad" data-lesson="utilities-bootstrap" data-start="null" data-steps="f1s1 f1s2 f1s3 f1s4 f1s5" data-files="cypress/e2e/home.cy.js src/main.jsx src/index.css package.json"></div>
-  <aside class="notes">
-    <p class="plan"><b>The plan:</b> We write a guard test, install Bootstrap, watch the test go red from a style clash, and fix it with one word.</p>
-    <p><b>** CODE ALONG, about 6 minutes. **</b> N 1 ▶ green. N 2 runs <code>npm install react-bootstrap@2 bootstrap@5</code> in the terminal, N 3 ▶ <b>red</b> (press A: the cards drift apart, 48px). N 4 ▶ green.</p>
-    <p><b>Why @2 and @5:</b> today plain <code>npm install react-bootstrap bootstrap</code> gets the same versions (2.10 and 5.3). The <code>@</code> locks the <b>major</b> version, so a student installing after Bootstrap 6 or React Bootstrap 3 comes out still gets what this lesson uses (bug fixes still come in). Say: "<code>@5</code> means any Bootstrap 5. It keeps your install matching the lesson after Bootstrap 6 comes out."</p>
-<!-- steps:utilities-bootstrap:f1 -->
-<table style="border-collapse:collapse;font-size:15px;margin:6px 0"><tr><th style="padding:4px 10px;border-bottom:1px solid #34405a;vertical-align:top">Press</th><th style="padding:4px 10px;border-bottom:1px solid #34405a;vertical-align:top">File</th><th style="padding:4px 10px;border-bottom:1px solid #34405a;vertical-align:top">Types</th><th style="padding:4px 10px;border-bottom:1px solid #34405a;vertical-align:top">Say</th></tr>
-<tr><td style="padding:4px 10px;border-bottom:1px solid #34405a;vertical-align:top"><b>N 1</b></td><td style="padding:4px 10px;border-bottom:1px solid #34405a;vertical-align:top"><code>cypress/e2e/home.cy.js</code></td><td style="padding:4px 10px;border-bottom:1px solid #34405a;vertical-align:top"><code>it('keeps the Tailwind layout after Bootstra…</code></td><td style="padding:4px 10px;border-bottom:1px solid #34405a;vertical-align:top">A guard test before we install anything: the cards sit 20px apart (gap-5). Run it: green.</td></tr>
-<tr><td style="padding:4px 10px;border-bottom:1px solid #34405a;vertical-align:top"><b>N 2</b></td><td style="padding:4px 10px;border-bottom:1px solid #34405a;vertical-align:top">terminal</td><td style="padding:4px 10px;border-bottom:1px solid #34405a;vertical-align:top"><code>$ npm install react-bootstrap@2 bootstrap@5</code></td><td style="padding:4px 10px;border-bottom:1px solid #34405a;vertical-align:top">npm install react-bootstrap bootstrap: Bootstrap's CSS… …and its React components. npm writes package.json by itself.</td></tr>
-<tr><td style="padding:4px 10px;border-bottom:1px solid #34405a;vertical-align:top"><b>N 3</b></td><td style="padding:4px 10px;border-bottom:1px solid #34405a;vertical-align:top"><code>src/main.jsx</code></td><td style="padding:4px 10px;border-bottom:1px solid #34405a;vertical-align:top"><code>import 'bootstrap/dist/css/bootstrap.min.css'</code></td><td style="padding:4px 10px;border-bottom:1px solid #34405a;vertical-align:top">Bootstrap's CSS, before ours. Run the tests: the guard test is red. The gap is 48px: Bootstrap's gap-5.</td></tr>
-<tr><td style="padding:4px 10px;border-bottom:1px solid #34405a;vertical-align:top"><b>N 4</b></td><td style="padding:4px 10px;border-bottom:1px solid #34405a;vertical-align:top"><code>src/index.css</code></td><td style="padding:4px 10px;border-bottom:1px solid #34405a;vertical-align:top"><code>@import "tailwindcss" important;</code></td><td style="padding:4px 10px;border-bottom:1px solid #34405a;vertical-align:top">important: every Tailwind utility becomes !important, so it beats Bootstrap. Run the tests: green.</td></tr>
-</table>
-<!-- /steps -->
-  <!-- classes -->
-<p><b>Classes on this slide, and what each does</b></p>
-<table style="border-collapse:collapse;font-size:15px;margin:6px 0">
-<tr><th style="padding:4px 10px;border-bottom:1px solid #34405a;vertical-align:top">Class / component</th><th style="padding:4px 10px;border-bottom:1px solid #34405a;vertical-align:top">Where</th><th style="padding:4px 10px;border-bottom:1px solid #34405a;vertical-align:top">What it does</th></tr>
-<tr><td style="padding:4px 10px;border-bottom:1px solid #34405a;vertical-align:top"><code>gap-5 (Tailwind)</code></td><td style="padding:4px 10px;border-bottom:1px solid #34405a;vertical-align:top">PokeContainer</td><td style="padding:4px 10px;border-bottom:1px solid #34405a;vertical-align:top"><code>gap: 1.25rem</code> (20px), inside Tailwind's <code>@layer utilities</code></td></tr>
-<tr><td style="padding:4px 10px;border-bottom:1px solid #34405a;vertical-align:top"><code>gap-5 (Bootstrap)</code></td><td style="padding:4px 10px;border-bottom:1px solid #34405a;vertical-align:top">same element</td><td style="padding:4px 10px;border-bottom:1px solid #34405a;vertical-align:top">Bootstrap has the <b>same class name</b>: <code>gap: 3rem !important</code> (48px). After the CSS import it wins: the red test.</td></tr>
-<tr><td style="padding:4px 10px;border-bottom:1px solid #34405a;vertical-align:top"><code>@import &quot;tailwindcss&quot; important;</code></td><td style="padding:4px 10px;border-bottom:1px solid #34405a;vertical-align:top">index.css</td><td style="padding:4px 10px;border-bottom:1px solid #34405a;vertical-align:top">not a class: makes every Tailwind utility <code>!important</code>, so Tailwind's gap-5 wins again (green)</td></tr>
-<tr><td style="padding:4px 10px;border-bottom:1px solid #34405a;vertical-align:top"><code>import &#x27;bootstrap/dist/css/bootstrap.min.css&#x27;</code></td><td style="padding:4px 10px;border-bottom:1px solid #34405a;vertical-align:top">main.jsx</td><td style="padding:4px 10px;border-bottom:1px solid #34405a;vertical-align:top">loads Bootstrap's CSS. Without it the components have no styles.</td></tr>
-</table>
-<!-- /classes -->
-  </aside>
-</section>
-
-<section class="slide" data-seg="Concept" data-at="11">
-  <h2>Why Bootstrap wins: cascade layers</h2>
-  <table class="dbt small">
-    <tr><th>Rule</th><th>Where it lives</th><th>Wins?</th></tr>
-    <tr><td>Tailwind <code>.gap-5 { gap: 1.25rem }</code></td><td>inside <code>@layer utilities</code></td><td>no</td></tr>
-    <tr><td>Bootstrap <code>.gap-5 { gap: 3rem !important }</code></td><td>no layer</td><td class="pk">yes: !important, and unlayered</td></tr>
-    <tr><td>Tailwind with <code>important</code></td><td>layer, <code>!important</code></td><td class="pk">yes: layered !important beats unlayered !important</td></tr>
-  </table>
-  <p class="bottomline">Import order does not fix it; <code>important</code> does.</p>
-  <aside class="notes">
-    <p class="plan"><b>The plan:</b> Why Bootstrap won that clash: the same class name in both libraries, and cascade layers.</p><p>Point at each row, top to bottom: Tailwind's gap-5, Bootstrap's gap-5, then Tailwind with important.</p><p>This is why "just import Bootstrap first" (the curriculum's order) isn't enough with Tailwind v4.</p>
-    <p><b>Background: what is a layer?</b> <code>@layer</code> is plain CSS (not Tailwind, not Bootstrap). It puts rules into named groups. When two rules fight over the same property, the browser checks the <b>layers first</b>, before specificity or which file came last.</p>
-    <p>Tailwind v4 puts all its CSS in layers. Its first line is <code>@layer theme, base, components, utilities;</code></p>
-<table style="border-collapse:collapse;font-size:15px;margin:6px 0">
-<tr><th style="padding:4px 10px;border-bottom:1px solid #34405a;vertical-align:top">Layer</th><th style="padding:4px 10px;border-bottom:1px solid #34405a;vertical-align:top">Holds</th></tr><tr><td style="padding:4px 10px;border-bottom:1px solid #34405a;vertical-align:top"><code>theme</code></td><td style="padding:4px 10px;border-bottom:1px solid #34405a;vertical-align:top">the variables: colors, <code>--spacing</code></td></tr><tr><td style="padding:4px 10px;border-bottom:1px solid #34405a;vertical-align:top"><code>base</code></td><td style="padding:4px 10px;border-bottom:1px solid #34405a;vertical-align:top">Preflight, the reset (h1, p, button)</td></tr><tr><td style="padding:4px 10px;border-bottom:1px solid #34405a;vertical-align:top"><code>components</code></td><td style="padding:4px 10px;border-bottom:1px solid #34405a;vertical-align:top">empty unless you add some</td></tr><tr><td style="padding:4px 10px;border-bottom:1px solid #34405a;vertical-align:top"><code>utilities</code></td><td style="padding:4px 10px;border-bottom:1px solid #34405a;vertical-align:top">every class: <code>gap-5</code>, <code>p-4</code>, <code>flex</code>…</td></tr>
-</table>
-    <p><b>Bootstrap uses no layers at all</b> (checked: <code>bootstrap.css</code> has no <code>@layer</code>). Its rules are <b>unlayered</b>.</p>
-    <p><b>The rules the browser follows</b> (checked in Chrome):</p>
-<table style="border-collapse:collapse;font-size:15px;margin:6px 0">
-<tr><td style="padding:4px 10px;border-bottom:1px solid #34405a;vertical-align:top">Fight</td><td style="padding:4px 10px;border-bottom:1px solid #34405a;vertical-align:top">Winner</td><td style="padding:4px 10px;border-bottom:1px solid #34405a;vertical-align:top">Why</td></tr><tr><td style="padding:4px 10px;border-bottom:1px solid #34405a;vertical-align:top">normal vs normal</td><td style="padding:4px 10px;border-bottom:1px solid #34405a;vertical-align:top"><b>unlayered</b></td><td style="padding:4px 10px;border-bottom:1px solid #34405a;vertical-align:top">unlayered beats every layer, even a stronger selector or an earlier line in the file</td></tr><tr><td style="padding:4px 10px;border-bottom:1px solid #34405a;vertical-align:top">normal vs <code>!important</code></td><td style="padding:4px 10px;border-bottom:1px solid #34405a;vertical-align:top"><code>!important</code></td><td style="padding:4px 10px;border-bottom:1px solid #34405a;vertical-align:top">important always beats normal</td></tr><tr><td style="padding:4px 10px;border-bottom:1px solid #34405a;vertical-align:top"><code>!important</code> vs <code>!important</code></td><td style="padding:4px 10px;border-bottom:1px solid #34405a;vertical-align:top"><b>layered</b></td><td style="padding:4px 10px;border-bottom:1px solid #34405a;vertical-align:top">for important rules the order flips: layered beats unlayered</td></tr>
-</table>
-    <p><b>Our clash, step by step:</b></p>
-<table style="border-collapse:collapse;font-size:15px;margin:6px 0">
-<tr><td style="padding:4px 10px;border-bottom:1px solid #34405a;vertical-align:top">Rule</td><td style="padding:4px 10px;border-bottom:1px solid #34405a;vertical-align:top">Layer?</td><td style="padding:4px 10px;border-bottom:1px solid #34405a;vertical-align:top">Important?</td><td style="padding:4px 10px;border-bottom:1px solid #34405a;vertical-align:top">Result</td></tr><tr><td style="padding:4px 10px;border-bottom:1px solid #34405a;vertical-align:top">Tailwind <code>.gap-5 { gap: 1.25rem }</code></td><td style="padding:4px 10px;border-bottom:1px solid #34405a;vertical-align:top">yes (utilities)</td><td style="padding:4px 10px;border-bottom:1px solid #34405a;vertical-align:top">no</td><td style="padding:4px 10px;border-bottom:1px solid #34405a;vertical-align:top">loses to Bootstrap twice over: unlayered, and not important</td></tr><tr><td style="padding:4px 10px;border-bottom:1px solid #34405a;vertical-align:top">Bootstrap <code>.gap-5 { gap: 3rem !important }</code></td><td style="padding:4px 10px;border-bottom:1px solid #34405a;vertical-align:top">no</td><td style="padding:4px 10px;border-bottom:1px solid #34405a;vertical-align:top">yes (Bootstrap marks its utilities important)</td><td style="padding:4px 10px;border-bottom:1px solid #34405a;vertical-align:top">wins: cards 48px apart (the red test)</td></tr><tr><td style="padding:4px 10px;border-bottom:1px solid #34405a;vertical-align:top">Tailwind with <code>@import "tailwindcss" important;</code></td><td style="padding:4px 10px;border-bottom:1px solid #34405a;vertical-align:top">yes</td><td style="padding:4px 10px;border-bottom:1px solid #34405a;vertical-align:top">yes</td><td style="padding:4px 10px;border-bottom:1px solid #34405a;vertical-align:top">wins: important vs important, and layered beats unlayered. 20px, green.</td></tr>
-</table>
-    <p>Why <b>import order can't fix it</b>: "which file came last" is only checked after layers and important. Bootstrap's rule is unlayered and important, so it wins wherever it is imported.</p>
-    <p>The same thing happens with <b>Reboot</b> (Bootstrap's reset): it is unlayered, so its <code>h1 { margin-bottom: .5rem }</code> beats Tailwind's utilities too. With <code>important</code>, a Tailwind class like <code>mb-0</code> wins again.</p>
-    <p>One line for class: "CSS checks layers before anything else. Bootstrap has no layer, so it wins; important flips that for Tailwind."</p></aside>
-</section>
-
-<section class="slide" data-seg="Concept" data-at="13">
-  <h2>Two libraries in one app: the rules</h2>
-  <ul>
-    <li><code>@import "tailwindcss" important;</code> so utilities win clashes</li>
-    <li><b>Bootstrap for components</b> (card, buttons, header, form); <b>Tailwind for layout</b> (column, card row)</li>
-    <li><b>One library per component</b>: no Tailwind classes on Bootstrap parts</li>
-    <li>A guard test (computed styles) tells you when a clash comes back</li>
-  </ul>
-  <p class="bottomline">Our app: mostly Bootstrap, a little Tailwind.</p>
-  <aside class="notes">
-    <p class="plan"><b>The plan:</b> The rules for running two libraries in one app.</p><p>Alternative: <code>prefix(tw)</code> renames Tailwind's classes; it avoids name clashes but not Reboot's element styles.</p></aside>
-</section>
-
-<section class="slide code" data-seg="Code along: Card" data-at="14">
-  <h2>PokeCard as a React Bootstrap Card <span class="say">PokeCard.jsx</span></h2>
-  <div class="livepad" data-lesson="utilities-bootstrap" data-start="f1s5" data-steps="f2s1" data-files="src/components/PokeSearch/PokeCard.jsx"></div>
-  <aside class="notes">
-    <p class="plan"><b>The plan:</b> We rebuild PokeCard from Bootstrap's Card parts, and the tests stay green.</p>
-    <p><b>** CODE ALONG, about 5 minutes. **</b> Type it part by part. ▶ Run tests: 17 green.</p>
-<!-- steps:utilities-bootstrap:f2 -->
-<table style="border-collapse:collapse;font-size:15px;margin:6px 0"><tr><th style="padding:4px 10px;border-bottom:1px solid #34405a;vertical-align:top">Press</th><th style="padding:4px 10px;border-bottom:1px solid #34405a;vertical-align:top">File</th><th style="padding:4px 10px;border-bottom:1px solid #34405a;vertical-align:top">Types</th><th style="padding:4px 10px;border-bottom:1px solid #34405a;vertical-align:top">Say</th></tr>
-<tr><td style="padding:4px 10px;border-bottom:1px solid #34405a;vertical-align:top"><b>N 1</b></td><td style="padding:4px 10px;border-bottom:1px solid #34405a;vertical-align:top"><code>src/components/PokeSearch/PokeCard.jsx</code></td><td style="padding:4px 10px;border-bottom:1px solid #34405a;vertical-align:top"><code>import { useState } from 'react'</code></td><td style="padding:4px 10px;border-bottom:1px solid #34405a;vertical-align:top">The same card from Bootstrap's parts. Keep the id on &lt;Card&gt;: the tests find cards by it. Run the tests: all 17 green.</td></tr>
-</table>
-<!-- /steps -->
-  <!-- classes -->
-<p><b>React Bootstrap components on this slide, and what each does</b></p>
-<table style="border-collapse:collapse;font-size:15px;margin:6px 0">
-<tr><th style="padding:4px 10px;border-bottom:1px solid #34405a;vertical-align:top">Class / component</th><th style="padding:4px 10px;border-bottom:1px solid #34405a;vertical-align:top">Where</th><th style="padding:4px 10px;border-bottom:1px solid #34405a;vertical-align:top">What it does</th></tr>
-<tr><td style="padding:4px 10px;border-bottom:1px solid #34405a;vertical-align:top"><code>&lt;Card&gt;</code></td><td style="padding:4px 10px;border-bottom:1px solid #34405a;vertical-align:top">PokeCard</td><td style="padding:4px 10px;border-bottom:1px solid #34405a;vertical-align:top">the card box: border, round corners, white background. <code>style={{ width: '15rem' }}</code> is plain React, not Bootstrap.</td></tr>
-<tr><td style="padding:4px 10px;border-bottom:1px solid #34405a;vertical-align:top"><code>&lt;Card.Img variant=&quot;top&quot;&gt;</code></td><td style="padding:4px 10px;border-bottom:1px solid #34405a;vertical-align:top">PokeCard</td><td style="padding:4px 10px;border-bottom:1px solid #34405a;vertical-align:top">an image at the top of the card; <code>variant="top"</code> rounds its top corners to match</td></tr>
-<tr><td style="padding:4px 10px;border-bottom:1px solid #34405a;vertical-align:top"><code>&lt;Card.Body&gt;</code></td><td style="padding:4px 10px;border-bottom:1px solid #34405a;vertical-align:top">PokeCard</td><td style="padding:4px 10px;border-bottom:1px solid #34405a;vertical-align:top">the padded area under the image</td></tr>
-<tr><td style="padding:4px 10px;border-bottom:1px solid #34405a;vertical-align:top"><code>&lt;Badge bg=&quot;secondary&quot;&gt;</code></td><td style="padding:4px 10px;border-bottom:1px solid #34405a;vertical-align:top">PokeCard</td><td style="padding:4px 10px;border-bottom:1px solid #34405a;vertical-align:top">a small grey label: the Pokedex number</td></tr>
-<tr><td style="padding:4px 10px;border-bottom:1px solid #34405a;vertical-align:top"><code>&lt;Card.Title&gt;</code></td><td style="padding:4px 10px;border-bottom:1px solid #34405a;vertical-align:top">PokeCard</td><td style="padding:4px 10px;border-bottom:1px solid #34405a;vertical-align:top">the card's title, styled like an h5 heading</td></tr>
-<tr><td style="padding:4px 10px;border-bottom:1px solid #34405a;vertical-align:top"><code>text-capitalize</code></td><td style="padding:4px 10px;border-bottom:1px solid #34405a;vertical-align:top">PokeCard (Card.Title)</td><td style="padding:4px 10px;border-bottom:1px solid #34405a;vertical-align:top">Bootstrap class: pikachu → Pikachu</td></tr>
-<tr><td style="padding:4px 10px;border-bottom:1px solid #34405a;vertical-align:top"><code>&lt;Stack direction=&quot;horizontal&quot; gap={2}&gt;</code></td><td style="padding:4px 10px;border-bottom:1px solid #34405a;vertical-align:top">PokeCard</td><td style="padding:4px 10px;border-bottom:1px solid #34405a;vertical-align:top">a flex row; <code>gap={2}</code> = Bootstrap's gap-2, 0.5rem</td></tr>
-<tr><td style="padding:4px 10px;border-bottom:1px solid #34405a;vertical-align:top"><code>&lt;BsButton variant=&quot;danger&quot;&gt;</code></td><td style="padding:4px 10px;border-bottom:1px solid #34405a;vertical-align:top">PokeCard</td><td style="padding:4px 10px;border-bottom:1px solid #34405a;vertical-align:top">Bootstrap's Button, red</td></tr>
-<tr><td style="padding:4px 10px;border-bottom:1px solid #34405a;vertical-align:top"><code>&lt;BsButton variant={shiny ? &#x27;secondary&#x27; : &#x27;warning&#x27;}&gt;</code></td><td style="padding:4px 10px;border-bottom:1px solid #34405a;vertical-align:top">PokeCard</td><td style="padding:4px 10px;border-bottom:1px solid #34405a;vertical-align:top">yellow ("Make Shiny"), grey once shiny ("Make Normal")</td></tr>
-</table>
-<!-- /classes -->
-  </aside>
-</section>
-
-<section class="slide" data-seg="Concept" data-at="19">
-  <h2>Props, not classes</h2>
-  <table class="dbt small">
-    <tr><th>Prop</th><th>Becomes</th></tr>
-    <tr><td><code>&lt;BsButton variant="danger"&gt;</code></td><td><code>class="btn btn-danger"</code></td></tr>
-    <tr><td><code>&lt;Badge bg="secondary"&gt;</code></td><td><code>class="badge bg-secondary"</code></td></tr>
-    <tr><td><code>&lt;Stack direction="horizontal" gap={2}&gt;</code></td><td><code>class="hstack gap-2"</code></td></tr>
-    <tr><td><code>id</code>, <code>style</code>, <code>onClick</code></td><td>passed to the element</td></tr>
-  </table>
-  <p class="bottomline">The library turns props into Bootstrap's classes.</p>
-  <aside class="notes">
-    <p class="plan"><b>The plan:</b> With Bootstrap you write props, and they become classes.</p><p>Inspect the card in DevTools to show the generated classes.</p></aside>
-</section>
-
-<section class="slide code" data-seg="Code along: the rest" data-at="20">
-  <h2>The rest of the page in Bootstrap <span class="say">Button · Heading · Counter · PokeForm</span></h2>
-  <div class="livepad" data-lesson="utilities-bootstrap" data-start="f2s1" data-steps="f3s1 f3s2 f3s3 f3s4 f3s5" data-files="src/components/Button/Button.jsx src/components/Heading/Heading.jsx src/components/Counter/Counter.jsx src/components/PokeSearch/PokeForm.jsx"></div>
-  <aside class="notes">
-    <p class="plan"><b>The plan:</b> We rebuild our Button, the heading, the counter and the search form from React Bootstrap parts. The tests stay green.</p>
-    <p><b>** CODE ALONG, about 6 minutes. **</b> Press <b>A</b> after each N to show the new look. ▶ Run tests at the end: 17 green.</p>
-<!-- steps:utilities-bootstrap:f3 -->
-<table style="border-collapse:collapse;font-size:15px;margin:6px 0"><tr><th style="padding:4px 10px;border-bottom:1px solid #34405a;vertical-align:top">Press</th><th style="padding:4px 10px;border-bottom:1px solid #34405a;vertical-align:top">File</th><th style="padding:4px 10px;border-bottom:1px solid #34405a;vertical-align:top">Types</th><th style="padding:4px 10px;border-bottom:1px solid #34405a;vertical-align:top">Say</th></tr>
-<tr><td style="padding:4px 10px;border-bottom:1px solid #34405a;vertical-align:top"><b>N 1</b></td><td style="padding:4px 10px;border-bottom:1px solid #34405a;vertical-align:top"><code>src/components/Button/Button.jsx</code></td><td style="padding:4px 10px;border-bottom:1px solid #34405a;vertical-align:top"><code>import BsButton from 'react-bootstrap/Button'</code></td><td style="padding:4px 10px;border-bottom:1px solid #34405a;vertical-align:top">Our Button wraps Bootstrap's. Change Title, Click me! and every later Button get the Bootstrap look from here.</td></tr>
-<tr><td style="padding:4px 10px;border-bottom:1px solid #34405a;vertical-align:top"><b>N 2</b></td><td style="padding:4px 10px;border-bottom:1px solid #34405a;vertical-align:top"><code>src/components/Heading/Heading.jsx</code></td><td style="padding:4px 10px;border-bottom:1px solid #34405a;vertical-align:top"><code>import { useState } from 'react'</code></td><td style="padding:4px 10px;border-bottom:1px solid #34405a;vertical-align:top">A dark Card. as="header" keeps the &lt;header&gt; tag: the tests find header h1 and header button.</td></tr>
-<tr><td style="padding:4px 10px;border-bottom:1px solid #34405a;vertical-align:top"><b>N 3</b></td><td style="padding:4px 10px;border-bottom:1px solid #34405a;vertical-align:top"><code>src/components/Counter/Counter.jsx</code></td><td style="padding:4px 10px;border-bottom:1px solid #34405a;vertical-align:top"><code>import Button from '../Button'</code></td><td style="padding:4px 10px;border-bottom:1px solid #34405a;vertical-align:top">The Counter becomes a Card…</td></tr>
-<tr><td style="padding:4px 10px;border-bottom:1px solid #34405a;vertical-align:top"><b>N 4</b></td><td style="padding:4px 10px;border-bottom:1px solid #34405a;vertical-align:top"><code>src/components/Counter/Counter.jsx</code></td><td style="padding:4px 10px;border-bottom:1px solid #34405a;vertical-align:top"><code>&lt;Card body&gt;</code></td><td style="padding:4px 10px;border-bottom:1px solid #34405a;vertical-align:top">…a white card. The page behind it still changes color.</td></tr>
-<tr><td style="padding:4px 10px;border-bottom:1px solid #34405a;vertical-align:top"><b>N 5</b></td><td style="padding:4px 10px;border-bottom:1px solid #34405a;vertical-align:top"><code>src/components/PokeSearch/PokeForm.jsx</code></td><td style="padding:4px 10px;border-bottom:1px solid #34405a;vertical-align:top"><code>import Card from 'react-bootstrap/Card'</code></td><td style="padding:4px 10px;border-bottom:1px solid #34405a;vertical-align:top">The form from Bootstrap's parts. controlId gives the input its id, so input[id=pokemon-name] still finds it. Run the tests: 17 green.</td></tr>
-</table>
-<!-- /steps -->
-  <!-- classes -->
-<p><b>React Bootstrap components and classes on this slide, and what each does</b></p>
-<table style="border-collapse:collapse;font-size:15px;margin:6px 0">
-<tr><th style="padding:4px 10px;border-bottom:1px solid #34405a;vertical-align:top">Class / component</th><th style="padding:4px 10px;border-bottom:1px solid #34405a;vertical-align:top">Where</th><th style="padding:4px 10px;border-bottom:1px solid #34405a;vertical-align:top">What it does</th></tr>
-<tr><td style="padding:4px 10px;border-bottom:1px solid #34405a;vertical-align:top"><code>&lt;BsButton variant=&quot;primary&quot; {...props}&gt;</code></td><td style="padding:4px 10px;border-bottom:1px solid #34405a;vertical-align:top">Button</td><td style="padding:4px 10px;border-bottom:1px solid #34405a;vertical-align:top">our Button now renders Bootstrap's blue Button and passes every prop on</td></tr>
-<tr><td style="padding:4px 10px;border-bottom:1px solid #34405a;vertical-align:top"><code>&lt;Card as=&quot;header&quot; bg=&quot;dark&quot; text=&quot;white&quot; body&gt;</code></td><td style="padding:4px 10px;border-bottom:1px solid #34405a;vertical-align:top">Heading</td><td style="padding:4px 10px;border-bottom:1px solid #34405a;vertical-align:top">a dark card with white text, rendered as a <code>&lt;header&gt;</code> tag; <code>body</code> adds the padded body for you</td></tr>
-<tr><td style="padding:4px 10px;border-bottom:1px solid #34405a;vertical-align:top"><code>&lt;Stack direction=&quot;horizontal&quot;&gt;</code></td><td style="padding:4px 10px;border-bottom:1px solid #34405a;vertical-align:top">Heading, Counter, PokeForm</td><td style="padding:4px 10px;border-bottom:1px solid #34405a;vertical-align:top">a flex row</td></tr>
-<tr><td style="padding:4px 10px;border-bottom:1px solid #34405a;vertical-align:top"><code>justify-content-between</code></td><td style="padding:4px 10px;border-bottom:1px solid #34405a;vertical-align:top">Heading (Stack)</td><td style="padding:4px 10px;border-bottom:1px solid #34405a;vertical-align:top">Bootstrap class: title left, button right</td></tr>
-<tr><td style="padding:4px 10px;border-bottom:1px solid #34405a;vertical-align:top"><code>mb-0</code></td><td style="padding:4px 10px;border-bottom:1px solid #34405a;vertical-align:top">Heading (h1), Counter (h3)</td><td style="padding:4px 10px;border-bottom:1px solid #34405a;vertical-align:top">Bootstrap class: margin-bottom 0. Bootstrap gives headings a bottom margin; this removes it so they line up.</td></tr>
-<tr><td style="padding:4px 10px;border-bottom:1px solid #34405a;vertical-align:top"><code>&lt;Card body&gt;</code></td><td style="padding:4px 10px;border-bottom:1px solid #34405a;vertical-align:top">Counter, PokeForm</td><td style="padding:4px 10px;border-bottom:1px solid #34405a;vertical-align:top">a white card with a padded body: the box around the counter and the form</td></tr>
-<tr><td style="padding:4px 10px;border-bottom:1px solid #34405a;vertical-align:top"><code>gap={3}</code></td><td style="padding:4px 10px;border-bottom:1px solid #34405a;vertical-align:top">Counter, PokeForm (Stack)</td><td style="padding:4px 10px;border-bottom:1px solid #34405a;vertical-align:top">Bootstrap's gap-3, 1rem</td></tr>
-<tr><td style="padding:4px 10px;border-bottom:1px solid #34405a;vertical-align:top"><code>&lt;Form&gt;</code></td><td style="padding:4px 10px;border-bottom:1px solid #34405a;vertical-align:top">PokeForm</td><td style="padding:4px 10px;border-bottom:1px solid #34405a;vertical-align:top">a <code>&lt;form&gt;</code>; <code>onSubmit</code> works the same</td></tr>
-<tr><td style="padding:4px 10px;border-bottom:1px solid #34405a;vertical-align:top"><code>align-items-end</code></td><td style="padding:4px 10px;border-bottom:1px solid #34405a;vertical-align:top">PokeForm (Stack)</td><td style="padding:4px 10px;border-bottom:1px solid #34405a;vertical-align:top">Bootstrap class: the button lines up with the bottom of the input</td></tr>
-<tr><td style="padding:4px 10px;border-bottom:1px solid #34405a;vertical-align:top"><code>&lt;Form.Group controlId=&quot;pokemon-name&quot;&gt;</code></td><td style="padding:4px 10px;border-bottom:1px solid #34405a;vertical-align:top">PokeForm</td><td style="padding:4px 10px;border-bottom:1px solid #34405a;vertical-align:top">groups a label and input; <code>controlId</code> sets the input's <code>id</code> and the label's <code>htmlFor</code>. The tests find the input by this.</td></tr>
-<tr><td style="padding:4px 10px;border-bottom:1px solid #34405a;vertical-align:top"><code>&lt;Form.Label&gt;</code></td><td style="padding:4px 10px;border-bottom:1px solid #34405a;vertical-align:top">PokeForm</td><td style="padding:4px 10px;border-bottom:1px solid #34405a;vertical-align:top">a styled <code>&lt;label&gt;</code></td></tr>
-<tr><td style="padding:4px 10px;border-bottom:1px solid #34405a;vertical-align:top"><code>&lt;Form.Control&gt;</code></td><td style="padding:4px 10px;border-bottom:1px solid #34405a;vertical-align:top">PokeForm</td><td style="padding:4px 10px;border-bottom:1px solid #34405a;vertical-align:top">a styled, full-width <code>&lt;input&gt;</code></td></tr>
-<tr><td style="padding:4px 10px;border-bottom:1px solid #34405a;vertical-align:top"><code>&lt;BsButton variant=&quot;success&quot; type=&quot;submit&quot;&gt;</code></td><td style="padding:4px 10px;border-bottom:1px solid #34405a;vertical-align:top">PokeForm</td><td style="padding:4px 10px;border-bottom:1px solid #34405a;vertical-align:top">a green submit button</td></tr>
-<tr><td style="padding:4px 10px;border-bottom:1px solid #34405a;vertical-align:top"><code>mx-auto max-w-5xl space-y-6 p-6 · flex flex-wrap gap-5</code></td><td style="padding:4px 10px;border-bottom:1px solid #34405a;vertical-align:top">App, PokeSearch, PokeContainer</td><td style="padding:4px 10px;border-bottom:1px solid #34405a;vertical-align:top">still <b>Tailwind</b>: the page column and the card row (layout stays Tailwind)</td></tr>
-</table>
-<!-- /classes -->
-  </aside>
-</section>
-
-<section class="slide" data-seg="Concept" data-at="26">
-  <h2>Two Buttons, one name</h2>
-  <table class="dbt small">
-    <tr><th>Import</th><th>Name in the file</th></tr>
-    <tr><td><code>import Button from '../Button'</code></td><td>our Button (it wraps Bootstrap's)</td></tr>
-    <tr><td><code>import BsButton from 'react-bootstrap/Button'</code></td><td class="pk">Bootstrap's, renamed</td></tr>
-  </table>
-  <p class="bottomline">A default import can take any name you choose.</p>
-  <aside class="notes">
-    <p class="plan"><b>The plan:</b> Two Buttons with one name: how to rename an import.</p><p>Two imports with the same name in one file is a syntax error.</p></aside>
-</section>
-
-<section class="slide" data-seg="Concept" data-at="27">
-  <h2>When should you use React Bootstrap?</h2>
-  <table class="dbt small">
-    <tr><th>Pick a component library when…</th><th>Pick utilities when…</th></tr>
-    <tr><td>you need it working today (admin pages, prototypes)</td><td>there is a design to match</td></tr>
-    <tr><td>you need modals, dropdowns, tooltips that just work</td><td>you want small CSS and full control</td></tr>
-    <tr><td>the team knows Bootstrap</td><td>the team knows Tailwind</td></tr>
-  </table>
-  <p class="bottomline">Both are fine. Pick one per project; we mix them today only to compare.</p>
-  <aside class="notes">
-    <p class="plan"><b>The plan:</b> When to pick a component library, and when to pick utilities.</p><p>Ask: "Which one would you pick for the final project, and why?"</p></aside>
-</section>
-
-<section class="slide" data-seg="Wrap up" data-at="28">
-  <h2>The suite now: 17 tests</h2>
-  <table class="dbt small">
-    <tr><th>Tests</th><th>Guard</th></tr>
-    <tr><td>14 from units 4–5</td><td>behaviour: search, remove, shiny, keys</td></tr>
-    <tr><td>Pokedex number</td><td>a feature added while styling</td></tr>
-    <tr><td>layout · Tailwind layout</td><td class="pk">computed styles: wrapping row, the gap-5 clash</td></tr>
-  </table>
-  <p class="bottomline">Two big restyles, zero behaviour broken: the tests use ids, labels and tags.</p>
-  <aside class="notes">
-    <p class="plan"><b>The plan:</b> The test suite so far: 17 tests, and what each group guards.</p><p>Unit 7 adds pages (React Router).</p></aside>
-</section>
-
-<section class="slide activity" data-seg="Activity: Fix it" data-at="29">
-  <h2>Activity: Fix it (React Bootstrap)</h2>
-  <div class="countdown" data-sec="360"></div>
-  <ol class="steps">
-    <li>Open <b>Fix it</b> → <b>Unit 6 · Lecture 2</b></li>
-    <li>Look at the page, the Console, and "What the tests said"</li>
-    <li>Fix, press <b>Fix</b>: the 17 tests and the style checks must pass</li>
-    <li>Do 1–6. Fast? Try 7–10</li>
-  </ol>
-  <p class="muted small" style="margin-top:24px">Page: <a href="../fixit.html?lesson=utilities-bootstrap" target="_blank" rel="noopener">fixit.html?lesson=utilities-bootstrap</a></p>
-  <aside class="notes">
-    <p class="plan"><b>The plan:</b> Students fix broken Bootstrap setups on their own. Problems 1 to 6.</p><p>6 minutes.</p></aside>
-</section>
-
-<section class="slide" data-seg="Wrap up" data-at="36">
-  <h2>Mental model</h2>
-  <ul>
-    <li>Component library = finished parts, configured with props</li>
-    <li>Install both: the components and the CSS</li>
-    <li>Same class name, two libraries: Bootstrap wins; <code>important</code> fixes it</li>
-    <li>Bootstrap for components, Tailwind for layout; tests guard the result</li>
-  </ul>
-  <p class="bottomline">Next unit: pages, with React Router.</p>
-  <aside class="notes">
-    <p class="plan"><b>The plan:</b> The mental model for component libraries.</p><p>—</p></aside>
-</section>
-
-<section class="slide" data-seg="Wrap up" data-at="37">
-  <h2>The docs have the rest</h2>
-  <div class="cols" style="grid-template-columns: 0.75fr 1.5fr; gap:32px">
-    <div>
-      <ul class="small">
-        <li><b>React Bootstrap</b>: components and props</li>
-        <li><b>Bootstrap</b>: classes like <code>mb-0</code>, color names</li>
-        <li><b>Examples</b> at the top, each with a live editor</li>
-        <li><b>API</b> at the bottom: the import, then every prop</li>
-      </ul>
-      <div class="card green" style="margin-top:18px; padding:16px 20px"><p style="font-size:24px; margin:0"><b>Docs guide</b> on the class site: every component from today, and its page.</p></div>
-    </div>
-    <div class="docs">
-      <div class="docs-tabs"><button type="button" data-src="https://react-bootstrap.github.io/docs/components/cards/" class="on">Cards</button><button type="button" data-src="https://react-bootstrap.github.io/docs/components/badge/">Badges</button><button type="button" data-src="https://getbootstrap.com/docs/5.3/utilities/spacing/">Bootstrap spacing</button><a href="https://react-bootstrap.github.io/docs/components/cards/" target="_blank" rel="noopener">Open ↗</a></div>
-      <iframe src="https://react-bootstrap.github.io/docs/components/cards/" loading="lazy" title="React Bootstrap docs: Cards"></iframe>
-      <div class="url">https://react-bootstrap.github.io/docs/components/cards/</div>
-    </div>
-  </div>
-  <aside class="notes">
-    <p class="plan"><b>The plan:</b> How to read a React Bootstrap page: examples first, then the API table of props. And which site has the classes.</p>
-    <p><b>About 1 minute.</b> On <b>Cards</b>: point at the first example's <b>Result</b> and the <b>Live Editor</b> under it. Change a word in the editor: "the result changes, you can try things here."</p>
-    <p>Click <b>Badges</b>: our Pokedex number. Click inside the docs, press <b>End</b> (the footer), then scroll up a little: the <b>API</b> table sits just above the footer. Point at the import line, then the table: <b>Name</b> is the prop, <b>Type</b> lists the values you may use (the <code>|</code> means "or"), <b>Default</b> is what you get without it. Point at <code>bg</code> (we used <code>bg="secondary"</code>) and <code>pill</code>.</p>
-    <p>Click <b>Bootstrap spacing</b>: "classes like mb-0 live on Bootstrap's own site, not React Bootstrap's."</p>
-    <p>Say: "Capital letter tag, like Card? React Bootstrap. A word in className? Bootstrap."</p>
-    <p>The <b>Docs guide</b> page is on the class site under this lecture: every component and class from today with its docs page, and 6 look-up practice questions.</p>
-    <p><b>Arrow keys:</b> after you click inside the docs, the arrows scroll the docs. Click the slide <b>outside</b> the docs (or use the presenter's Next) to move on.</p>
-  </aside>
-</section>
-
-<section class="slide" data-seg="Wrap up" data-at="38">
-  <h2>Homework, Part II</h2>
-  <ol class="steps small">
-    <li><b>Reading Assignment - Beginning React</b> (Chapter 20: Testing Section)</li>
-  </ol>
-  <p class="bottomline">Links are on the class site.</p>
-  <aside class="notes">
-    <p class="plan"><b>The plan:</b> Walk through Homework Part II.</p><p>Finish the Tailwind and Bootstrap Project first.</p></aside>
-</section>
-
-</div>
-
+<body>
+<main>
+  <div class="tag">This page has moved</div>
+  <h1>These slides have a new home</h1>
+  <p>Code Platoon's lecture slides now live in the CodePlatoon GitHub organization. This page is here:</p>
+  <a class="go" id="go" href="https://codeplatoon.github.io/se-immersive-live-slides/intro-react/lecture-10-bootstrap/slides.html">https://codeplatoon.github.io/se-immersive-live-slides/intro-react/lecture-10-bootstrap/slides.html</a>
+  <p><b>Update your bookmark.</b> This old address will stop working soon.</p>
+  <p class="old" id="old"></p>
+  <p class="hub">All lectures: <a href="https://codeplatoon.github.io/se-immersive-live-slides/">https://codeplatoon.github.io/se-immersive-live-slides/</a></p>
+</main>
 <script>
-  // "The docs have the rest": the tab buttons switch the embedded page
-  document.querySelectorAll('.docs').forEach((d) => {
-    const frame = d.querySelector('iframe'), open = d.querySelector('.docs-tabs a'), url = d.querySelector('.url')
-    d.querySelectorAll('.docs-tabs button').forEach((b) => b.onclick = () => {
-      d.querySelectorAll('.docs-tabs button').forEach((x) => x.classList.toggle('on', x === b))
-      frame.src = open.href = url.textContent = b.dataset.src
-      b.blur()
-    })
-  })
-</script>
-<script src="../shared/deck.js?v=3"></script>
-<script src="../shared/course.js?v=7"></script>
-<script src="../shared/course/create-vite-react.js?v=1"></script>
-<script src="../shared/course/react-vite.js?v=2"></script>
-<script src="../shared/course/async-requests.js?v=2"></script>
-<script src="../shared/course/cypress-react.js?v=2"></script>
-<script src="../shared/course/cypress-assertions.js?v=2"></script>
-<script src="../shared/course/hooks-usestate.js?v=2"></script>
-<script src="../shared/course/hooks-useeffect.js?v=3"></script>
-<script src="../shared/course/components-props.js?v=1"></script>
-<script src="../shared/course/component-state.js?v=1"></script>
-<script src="../shared/course/utilities-tailwind.js?v=3"></script>
-<script src="../shared/course/utilities-bootstrap.js?v=4"></script>
-<script src="../shared/filetree.js?v=2"></script>
-<script src="../shared/livepad.js?v=15"></script>
-<script src="../shared/cyrunner.js?v=6"></script>
+  { // keep the slide number (#12) and any ?query on the new link
+    const a = document.getElementById('go')
+    if (location.search || location.hash) { a.href = a.href.split(/[?#]/)[0] + location.search + location.hash; a.textContent = a.href }
+  }
+  document.getElementById('old').textContent = 'Old address: ' + location.href</script>
 </body>
 </html>

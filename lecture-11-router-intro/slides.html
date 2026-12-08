@@ -3,273 +3,42 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Unit 7 · Lecture 1 · Intro to React Router</title>
-<link rel="stylesheet" href="../shared/deck.css?v=2">
-<link rel="stylesheet" href="../shared/filetree.css?v=2">
-<link rel="stylesheet" href="../shared/livepad.css?v=9">
+<meta name="robots" content="noindex">
+<link rel="canonical" href="https://codeplatoon.github.io/se-immersive-live-slides/intro-react/lecture-11-router-intro/slides.html">
+<title>Moved · Code Platoon Lectures</title>
 <style>
-  .slide.code { padding: 60px 64px 36px; }
-  .slide.code h2 { font-size: 44px; margin: 0; display: flex; align-items: baseline; gap: 18px; }
-  .slide.code h2 .say { font: 500 22px var(--mono); color: var(--muted); }
-  .slide.code .livepad { flex: 1; height: auto; min-height: 0; }
-  .loop { display: flex; gap: 18px; align-items: center; font: 700 30px var(--mono); }
-  .loop div { padding: 18px 26px; border-radius: 10px; border: 3px solid var(--ink); }
-  .loop .r { background: #fde2e1; } .loop .g { background: #dcf5e4; } .loop .b { background: #e3ecff; }
-  .loop span { color: var(--muted); }
+:root { --on-accent:#fff; --bg:#f6f7f9; --card:#fff; --ink:#1b2230; --muted:#5b6475; --accent:#1f5eff; --line:#dde1e8; }
+@media (prefers-color-scheme: dark) { :root { --bg:#12151b; --card:#1b2029; --ink:#e8ebf1; --muted:#9aa3b2; --accent:#7ea2ff; --line:#2c3341; --on-accent:#0b1020; } }
+* { box-sizing: border-box; }
+body { margin:0; min-height:100vh; display:grid; place-items:center; background:var(--bg); color:var(--ink);
+       font: 18px/1.55 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; padding:16px; }
+main { max-width:640px; width:100%; background:var(--card); border:1px solid var(--line); border-radius:14px; padding:36px 32px; }
+.tag { display:inline-block; font-size:13px; font-weight:600; letter-spacing:.06em; text-transform:uppercase; color:var(--accent); margin-bottom:8px; }
+h1 { font-size:30px; line-height:1.2; margin:0 0 12px; }
+p { margin:0 0 16px; color:var(--muted); }
+a.go { display:block; margin:20px 0; padding:16px 18px; border-radius:10px; background:var(--accent); color:var(--on-accent); text-decoration:none;
+       font-weight:600; word-break:break-all; }
+a.go:hover { filter:brightness(1.08); }
+.old { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size:14px; text-decoration:line-through; color:var(--muted); word-break:break-all; }
+.hub { font-size:16px; }
+.hub a { color:var(--accent); }
 </style>
 </head>
-<body data-minutes="40">
-<div class="stage">
-
-<section class="slide title" data-seg="Open" data-at="0">
-  <div class="kicker">Front-End · Unit 7: React Router · Lecture 1 of 2</div>
-  <h1>One app, many pages: the URL picks what you see.</h1>
-  <p class="sub">React Router 8 in the Pokemon app. Nothing changes for the user yet, and the tests prove it.</p>
-  <aside class="notes">
-    <p class="plan"><b>The plan:</b> Today we add React Router: one app with many pages. Nothing changes for the user yet, and the tests prove it.</p>
-    <p><b>Before class</b>: <b>Ctrl+Shift+R</b>, <b>F</b>, <b>P</b>. The live app shows an address bar once the router is in.</p>
-    <p>Students: <code>npm install react-router</code>, then rebuild the Docker image.</p>
-  </aside>
-</section>
-
-<section class="slide" data-seg="Why" data-at="1">
-  <h2>A single-page app with pages</h2>
-  <table class="dbt small">
-    <tr><th>Old websites</th><th>A React app with a router</th></tr>
-    <tr><td>every link asks the server for a new HTML page</td><td class="pk">one HTML page; JavaScript swaps the content</td></tr>
-    <tr><td>everything reloads: state is lost</td><td class="pk">no reload: state survives</td></tr>
-    <tr><td>each page has a URL</td><td class="pk">each page still has a URL you can share</td></tr>
-  </table>
-  <p class="bottomline">The router keeps the URL and the screen in sync.</p>
-  <aside class="notes">
-    <p class="plan"><b>The plan:</b> What a single-page app is: one HTML page, and JavaScript swaps the content.</p><p>Activity idea (if time): draw the URL → page map of a site the class uses.</p></aside>
-</section>
-
-<section class="slide" data-seg="Concept" data-at="3">
-  <h2>The plan for our app</h2>
-  <table class="dbt small">
-    <tr><th>URL</th><th>Page</th><th>When</th></tr>
-    <tr><td><code>/</code></td><td>Home: counter + search</td><td>today</td></tr>
-    <tr><td><code>/about</code> · anything else</td><td>About · 404</td><td>lecture 2</td></tr>
-    <tr><td><code>/pokemon/25</code></td><td>Pikachu's details</td><td>unit 8</td></tr>
-    <tr><td><code>/login</code></td><td>Log in</td><td>unit 8</td></tr>
-  </table>
-  <p class="bottomline">Every page shares the layout: navbar and heading.</p>
-  <aside class="notes">
-    <p class="plan"><b>The plan:</b> The pages our app will have, and which lecture adds each one.</p><p>Say: "Today is plumbing. Lecture 2 adds the pages."</p></aside>
-</section>
-
-<section class="slide" data-seg="Concept" data-at="5">
-  <h2>react-router, version 8</h2>
-  <table class="dbt small">
-    <tr><th>Import</th><th>From</th></tr>
-    <tr><td><code>RouterProvider</code></td><td class="pk"><code>'react-router/dom'</code></td></tr>
-    <tr><td>everything else: <code>createBrowserRouter</code>, <code>Outlet</code>, <code>Link</code>, hooks</td><td class="pk"><code>'react-router'</code></td></tr>
-  </table>
-  <p class="bottomline">One package: <code>npm install react-router</code>.</p>
-  <aside class="notes">
-    <p class="plan"><b>The plan:</b> Which version we use, and where each import comes from.</p>
-    <p><b>Different from the curriculum</b> (until merged): it installs <code>react-router-dom</code>. That package stopped at version 7; version 8 merged it into <code>react-router</code>. Old tutorials still say react-router-dom.</p>
-  </aside>
-</section>
-
-<section class="slide code" data-seg="Code along: install" data-at="7">
-  <h2>Install the router <span class="say">package.json · router.jsx · main.jsx</span></h2>
-  <div class="livepad" data-lesson="router-intro" data-start="null" data-steps="f1s1 f1s2 f1s3" data-files="src/router.jsx src/main.jsx package.json"></div>
-  <aside class="notes">
-    <p class="plan"><b>The plan:</b> We install the router and make one route: the path / shows App. All 17 tests stay green.</p>
-    <p><b>** CODE ALONG, about 6 minutes. **</b> ▶ Run tests at the end: 17 green, nothing looks different.</p>
-<!-- steps:router-intro:f1 -->
-<table style="border-collapse:collapse;font-size:15px;margin:6px 0"><tr><th style="padding:4px 10px;border-bottom:1px solid #34405a;vertical-align:top">Press</th><th style="padding:4px 10px;border-bottom:1px solid #34405a;vertical-align:top">File</th><th style="padding:4px 10px;border-bottom:1px solid #34405a;vertical-align:top">Types</th><th style="padding:4px 10px;border-bottom:1px solid #34405a;vertical-align:top">Say</th></tr>
-<tr><td style="padding:4px 10px;border-bottom:1px solid #34405a;vertical-align:top"><b>N 1</b></td><td style="padding:4px 10px;border-bottom:1px solid #34405a;vertical-align:top">terminal</td><td style="padding:4px 10px;border-bottom:1px solid #34405a;vertical-align:top"><code>$ npm install react-router</code></td><td style="padding:4px 10px;border-bottom:1px solid #34405a;vertical-align:top">npm install react-router. One package: react-router-dom was merged into it in version 8. npm writes package.json by itself.</td></tr>
-<tr><td style="padding:4px 10px;border-bottom:1px solid #34405a;vertical-align:top"><b>N 2</b></td><td style="padding:4px 10px;border-bottom:1px solid #34405a;vertical-align:top"><code>src/router.jsx</code></td><td style="padding:4px 10px;border-bottom:1px solid #34405a;vertical-align:top"><code>import { createBrowserRouter } from 'react-r…</code></td><td style="padding:4px 10px;border-bottom:1px solid #34405a;vertical-align:top">One route for now: the path / shows App.</td></tr>
-<tr><td style="padding:4px 10px;border-bottom:1px solid #34405a;vertical-align:top"><b>N 3</b></td><td style="padding:4px 10px;border-bottom:1px solid #34405a;vertical-align:top"><code>src/main.jsx</code></td><td style="padding:4px 10px;border-bottom:1px solid #34405a;vertical-align:top"><code>import { StrictMode } from 'react'</code></td><td style="padding:4px 10px;border-bottom:1px solid #34405a;vertical-align:top">main renders the router instead of App. Run the tests: 17 green, nothing looks different.</td></tr>
-</table>
-<!-- /steps -->
-  </aside>
-</section>
-
-<section class="slide" data-seg="Concept" data-at="13">
-  <h2>Reading a route</h2>
-  <pre style="font-size:26px">{ path: '/', element: &lt;App /&gt;, children: [ … ] }</pre>
-  <table class="dbt small" style="margin-top:16px">
-    <tr><th>Key</th><th>Means</th></tr>
-    <tr><td><code>path</code></td><td>the URL this route matches</td></tr>
-    <tr><td><code>element</code></td><td>the JSX to show (with &lt; /&gt;)</td></tr>
-    <tr><td><code>children</code></td><td>routes shown <b>inside</b> this one's &lt;Outlet /&gt;</td></tr>
-    <tr><td><code>index: true</code></td><td>the default child: shows at the parent's path (/)</td></tr>
-  </table>
-  <p class="bottomline">A route is an object: URL → element.</p>
-  <aside class="notes">
-    <p class="plan"><b>The plan:</b> We read one route object: path, element, children.</p><p>Unknown keys (a typo like chidren) are silently ignored: Fix It problem 6.</p>
-    <p><b>What index: true means.</b> App has an &lt;Outlet /&gt;: a hole one child page fills. The router picks the child by the URL:</p>
-    <table style="border-collapse:collapse;font-size:15px;margin:6px 0">
-      <tr><th style="padding:4px 10px;border-bottom:1px solid #34405a">URL</th><th style="padding:4px 10px;border-bottom:1px solid #34405a">Fills App's Outlet</th><th style="padding:4px 10px;border-bottom:1px solid #34405a">Why</th></tr>
-      <tr><td style="padding:4px 10px;border-bottom:1px solid #34405a"><code>/</code></td><td style="padding:4px 10px;border-bottom:1px solid #34405a"><b>HomePage</b></td><td style="padding:4px 10px;border-bottom:1px solid #34405a">it is the <code>index: true</code> child</td></tr>
-      <tr><td style="padding:4px 10px;border-bottom:1px solid #34405a"><code>/about</code> (next lecture)</td><td style="padding:4px 10px;border-bottom:1px solid #34405a">AboutPage</td><td style="padding:4px 10px;border-bottom:1px solid #34405a">it has <code>path: 'about'</code></td></tr>
-    </table>
-    <ul>
-      <li>Most children <b>add</b> to the parent's path: <code>about</code> → /about.</li>
-      <li>Home adds nothing: it lives at the parent's own path (/). So no path, just <code>index: true</code>.</li>
-      <li>The name comes from <code>index.html</code>: the page you get at a folder's own address.</li>
-      <li>No index child? At / you see App's heading and an <b>empty Outlet</b>. Fix It problem 3: <code>path: 'home'</code> makes Home show only at /home.</li>
-    </ul>
-    <p><b>Say:</b> "index means default page: what goes in the Outlet when the URL is just the parent's path."</p></aside>
-</section>
-
-<section class="slide" data-seg="Concept" data-at="15">
-  <h2>Layout and Outlet</h2>
-  <div class="loop"><div class="b">App (layout)<br><small>heading, later navbar</small></div><span>→ &lt;Outlet /&gt; →</span><div class="g">the current page<br><small>HomePage, AboutPage…</small></div></div>
-  <ul class="small" style="margin-top:28px">
-    <li>App stays on screen for every page</li>
-    <li>The Outlet is the hole the page fills</li>
-    <li>Pages live in <code>src/pages</code>; parts of pages stay in <code>src/components</code></li>
-  </ul>
-  <p class="bottomline">Layout once, pages inside it.</p>
-  <aside class="notes">
-    <p class="plan"><b>The plan:</b> How a layout works: App stays on screen, and the Outlet is the hole the page fills.</p><p>Next slide makes it real.</p></aside>
-</section>
-
-<section class="slide code" data-seg="Code along: layout" data-at="17">
-  <h2>App becomes the layout <span class="say">HomePage.jsx · App.jsx · router.jsx</span></h2>
-  <div class="livepad" data-lesson="router-intro" data-start="f1s3" data-steps="f2s1 f2s2 f2s3 f2s4" data-files="src/pages/HomePage.jsx src/App.jsx src/router.jsx"></div>
-  <aside class="notes">
-    <p class="plan"><b>The plan:</b> App becomes the layout: the home page moves to src/pages, and an Outlet takes its place.</p>
-    <p><b>** CODE ALONG, about 6 minutes. **</b> <b>Show the red:</b> after N 3, delete &lt;Outlet /&gt;, ▶: 15 red. Put it back, N 4, ▶: 17 green.</p>
-<!-- steps:router-intro:f2 -->
-<table style="border-collapse:collapse;font-size:15px;margin:6px 0"><tr><th style="padding:4px 10px;border-bottom:1px solid #34405a;vertical-align:top">Press</th><th style="padding:4px 10px;border-bottom:1px solid #34405a;vertical-align:top">File</th><th style="padding:4px 10px;border-bottom:1px solid #34405a;vertical-align:top">Types</th><th style="padding:4px 10px;border-bottom:1px solid #34405a;vertical-align:top">Say</th></tr>
-<tr><td style="padding:4px 10px;border-bottom:1px solid #34405a;vertical-align:top"><b>N 1</b></td><td style="padding:4px 10px;border-bottom:1px solid #34405a;vertical-align:top"><code>src/pages/HomePage.jsx</code></td><td style="padding:4px 10px;border-bottom:1px solid #34405a;vertical-align:top"><code>import Counter from '../components/Counter'</code></td><td style="padding:4px 10px;border-bottom:1px solid #34405a;vertical-align:top">A page is a component too. It lives in src/pages.</td></tr>
-<tr><td style="padding:4px 10px;border-bottom:1px solid #34405a;vertical-align:top"><b>N 2</b></td><td style="padding:4px 10px;border-bottom:1px solid #34405a;vertical-align:top"><code>src/App.jsx</code></td><td style="padding:4px 10px;border-bottom:1px solid #34405a;vertical-align:top"><code>import { Outlet } from 'react-router'</code></td><td style="padding:4px 10px;border-bottom:1px solid #34405a;vertical-align:top">App no longer imports the page parts.</td></tr>
-<tr><td style="padding:4px 10px;border-bottom:1px solid #34405a;vertical-align:top"><b>N 3</b></td><td style="padding:4px 10px;border-bottom:1px solid #34405a;vertical-align:top"><code>src/App.jsx</code></td><td style="padding:4px 10px;border-bottom:1px solid #34405a;vertical-align:top"><code>&lt;Outlet /&gt;</code></td><td style="padding:4px 10px;border-bottom:1px solid #34405a;vertical-align:top">The Outlet is the hole the current page fills.</td></tr>
-<tr><td style="padding:4px 10px;border-bottom:1px solid #34405a;vertical-align:top"><b>N 4</b></td><td style="padding:4px 10px;border-bottom:1px solid #34405a;vertical-align:top"><code>src/router.jsx</code></td><td style="padding:4px 10px;border-bottom:1px solid #34405a;vertical-align:top"><code>import { createBrowserRouter } from 'react-r…</code></td><td style="padding:4px 10px;border-bottom:1px solid #34405a;vertical-align:top">HomePage is a child of App: index: true means "at / exactly". Forget the Outlet and 15 tests go red. Run the tests: 17 green.</td></tr>
-</table>
-<!-- /steps -->
-  </aside>
-</section>
-
-<section class="slide" data-seg="Concept" data-at="23">
-  <h2>Pages mount and unmount</h2>
-  <table class="dbt small">
-    <tr><th>You go from / to /about</th><th>What happens</th></tr>
-    <tr><td>App</td><td>stays mounted (it's the layout)</td></tr>
-    <tr><td>HomePage, Counter, PokeSearch</td><td class="pk">unmount: their state is thrown away</td></tr>
-    <tr><td>AboutPage</td><td>mounts fresh</td></tr>
-  </table>
-  <p class="bottomline">State in a page lives only while you're on that page.</p>
-  <aside class="notes">
-    <p class="plan"><b>The plan:</b> Leaving a page throws away its state.</p><p>This is the problem unit 8 lecture 2 solves (state moves up to App).</p></aside>
-</section>
-
-<section class="slide" data-seg="Concept" data-at="25">
-  <h2>How we test pages</h2>
-  <table class="dbt small">
-    <tr><th>Command</th><th>Does</th></tr>
-    <tr><td><code>cy.visit('/about')</code></td><td>opens the app at that address</td></tr>
-    <tr><td><code>cy.location('pathname')</code></td><td>the path now: <code>'/about'</code></td></tr>
-    <tr><td><code>cy.go('back')</code></td><td>the browser's Back button</td></tr>
-  </table>
-  <p class="bottomline">Every page gets a test that visits it by its URL.</p>
-  <aside class="notes">
-    <p class="plan"><b>The plan:</b> How we test pages: visit an address, check the path, press Back.</p><p>In the slides, the live app's address bar shows the same path.</p></aside>
-</section>
-
-<section class="slide" data-seg="Concept" data-at="27">
-  <h2>When only the heading shows</h2>
-  <p style="font-size:28px;margin:0 0 14px">App shows, but its <b>&lt;Outlet /&gt; is empty</b>. Check these four:</p>
-  <table class="dbt small">
-    <tr><th>What's wrong</th><th>What happens</th><th>Fix</th><th style="white-space:nowrap">Fix It</th></tr>
-    <tr><td>main.jsx renders <code>&lt;App /&gt;</code></td><td>the router never runs</td><td>render <code>&lt;RouterProvider router={router} /&gt;</code></td><td>1</td></tr>
-    <tr><td>App has no <code>&lt;Outlet /&gt;</code></td><td>the page has nowhere to go</td><td>add <code>&lt;Outlet /&gt;</code> where the page goes</td><td>2</td></tr>
-    <tr><td>no index route</td><td>at / there is no child</td><td><code>{ index: true, element: &lt;HomePage /&gt; }</code></td><td>3</td></tr>
-    <tr><td>a typo in a key (<code>chidren</code>)</td><td>unknown keys are ignored, no error</td><td>spell it <code>children</code></td><td>6</td></tr>
-  </table>
-  <p class="bottomline">Heading only = the router is half wired.</p>
-  <aside class="notes">
-    <p class="plan"><b>The plan:</b> A checklist for the most common router bug: the heading shows, the page doesn't.</p>
-    <p><b>Why only the heading:</b> App is the layout, so it always draws its heading. The page goes in App's &lt;Outlet /&gt;. When the router setup is wrong, the Outlet stays empty.</p>
-    <p>Point at each row, top to bottom. All four look <b>the same on screen</b>, so students go down the list. They are Fix It problems 1, 2, 3 and 6.</p>
-    <p>"Half wired": some pieces are connected, one is not.</p>
-    <p><b>Say:</b> "Heading but no page? App is fine; the Outlet is empty. Check these four."</p>
-  </aside>
-</section>
-
-<section class="slide activity" data-seg="Activity: Fix it" data-at="28">
-  <h2>Activity: Fix it (router setup)</h2>
-  <div class="countdown" data-sec="360"></div>
-  <ol class="steps">
-    <li>Open <b>Fix it</b> → <b>Unit 7 · Lecture 1</b></li>
-    <li>Read the symptom, the Console, and "What the tests said"</li>
-    <li>Fix, press <b>Fix</b>: all 17 tests must pass</li>
-    <li>Do 1–6. Fast? Try 7–10</li>
-  </ol>
-  <p class="muted small" style="margin-top:24px">Page: <a href="../fixit.html?lesson=router-intro" target="_blank" rel="noopener">fixit.html?lesson=router-intro</a></p>
-  <aside class="notes">
-    <p class="plan"><b>The plan:</b> Students fix broken router setups on their own. Problems 1 to 6.</p><p>6 minutes. Most problems show "heading only": the router is half wired.</p></aside>
-</section>
-
-<section class="slide" data-seg="Wrap up" data-at="35">
-  <h2>Mental model</h2>
-  <ul>
-    <li>The router reads the URL and picks a route</li>
-    <li>RouterProvider runs it; routes are objects (path, element, children)</li>
-    <li>App is the layout; the page goes in &lt;Outlet /&gt;</li>
-    <li>Leaving a page unmounts it</li>
-  </ul>
-  <p class="bottomline">Next: About, 404, errors, and a navbar.</p>
-  <aside class="notes">
-    <p class="plan"><b>The plan:</b> The mental model for the router.</p><p>—</p></aside>
-</section>
-
-<section class="slide" data-seg="Wrap up" data-at="37">
-  <h2>Homework, Part I</h2>
-  <ol class="steps small">
-    <li><b>Rick and Morty</b></li>
-  </ol>
-  <p class="bottomline">Part II comes with lecture 2. Links are on the class site.</p>
-  <aside class="notes">
-    <p class="plan"><b>The plan:</b> Walk through Homework Part I. Part II comes with lecture 2.</p><p>The repo is README-only; use npm install react-router (not react-router-dom).</p></aside>
-</section>
-
-<section class="slide" data-seg="Wrap up" data-at="39">
-  <h2>Documentation</h2>
-  <p style="font-size:26px;margin:0 0 12px;max-width:none">Everything from today, in the official docs. Each link opens in a new tab.</p>
-  <table class="dbt small">
-    <tr><th>Taught today</th><th>Docs page</th></tr>
-    <tr><td>Install: <code>npm install react-router</code></td><td><a href="https://reactrouter.com/start/data/installation" target="_blank" rel="noopener">Installation</a></td></tr>
-    <tr><td><code>createBrowserRouter</code></td><td><a href="https://reactrouter.com/api/data-routers/createBrowserRouter" target="_blank" rel="noopener">createBrowserRouter</a></td></tr>
-    <tr><td><code>&lt;RouterProvider router={router} /&gt;</code></td><td><a href="https://reactrouter.com/api/data-routers/RouterProvider" target="_blank" rel="noopener">RouterProvider</a></td></tr>
-    <tr><td>Route objects: <code>path</code>, <code>element</code>, <code>children</code></td><td><a href="https://reactrouter.com/start/data/routing#route-objects" target="_blank" rel="noopener">Routing: route objects</a> · <a href="https://reactrouter.com/start/data/routing#nested-routes" target="_blank" rel="noopener">nested routes</a></td></tr>
-    <tr><td>App as the layout, <code>&lt;Outlet /&gt;</code></td><td><a href="https://reactrouter.com/start/data/routing#layout-routes" target="_blank" rel="noopener">Routing: layout routes</a> · <a href="https://reactrouter.com/api/components/Outlet" target="_blank" rel="noopener">Outlet</a></td></tr>
-    <tr><td><code>index: true</code></td><td><a href="https://reactrouter.com/start/data/routing#index-routes" target="_blank" rel="noopener">Routing: index routes</a></td></tr>
-    <tr><td>Leaving a page throws away its state</td><td><a href="https://react.dev/learn/preserving-and-resetting-state" target="_blank" rel="noopener">React: preserving and resetting state</a></td></tr>
-    <tr><td><code>cy.visit</code>, <code>cy.location</code>, <code>cy.go</code></td><td><a href="https://docs.cypress.io/api/commands/visit" target="_blank" rel="noopener">visit</a> · <a href="https://docs.cypress.io/api/commands/location" target="_blank" rel="noopener">location</a> · <a href="https://docs.cypress.io/api/commands/go" target="_blank" rel="noopener">go</a></td></tr>
-  </table>
-  <p class="bottomline">Stuck on the homework? Start here.</p>
-  <aside class="notes">
-    <p class="plan"><b>The plan:</b> Where each thing from today lives in the docs, so students can look it up on their own.</p>
-    <p>Click <b>Routing: index routes</b> to show one page live: it has the same <code>index: true</code> we wrote. One difference: the docs write <code>Component: Home</code> (the component itself); we write <code>element: &lt;HomePage /&gt;</code> (JSX). Both are route-object keys and both work. Then come back and point out that every row is one thing from today.</p>
-    <p>The React Router docs have three modes. We use <b>Data mode</b> (<code>createBrowserRouter</code> + <code>RouterProvider</code>). Tell students to pick the <b>Data</b> tab or section when a page shows more than one; Framework mode is a different setup.</p>
-    <p><b>Say:</b> "Everything we did today is in the docs. When you forget how index routes work, this is where you look."</p>
-  </aside>
-</section>
-</div>
-
-<script src="../shared/deck.js?v=3"></script>
-<script src="../shared/course.js?v=7"></script>
-<script src="../shared/course/create-vite-react.js?v=1"></script>
-<script src="../shared/course/react-vite.js?v=2"></script>
-<script src="../shared/course/async-requests.js?v=2"></script>
-<script src="../shared/course/cypress-react.js?v=2"></script>
-<script src="../shared/course/cypress-assertions.js?v=2"></script>
-<script src="../shared/course/hooks-usestate.js?v=2"></script>
-<script src="../shared/course/hooks-useeffect.js?v=3"></script>
-<script src="../shared/course/components-props.js?v=1"></script>
-<script src="../shared/course/component-state.js?v=1"></script>
-<script src="../shared/course/utilities-tailwind.js?v=3"></script>
-<script src="../shared/course/utilities-bootstrap.js?v=4"></script>
-<script src="../shared/course/router-intro.js?v=3"></script>
-<script src="../shared/filetree.js?v=2"></script>
-<script src="../shared/livepad.js?v=15"></script>
-<script src="../shared/cyrunner.js?v=6"></script>
+<body>
+<main>
+  <div class="tag">This page has moved</div>
+  <h1>These slides have a new home</h1>
+  <p>Code Platoon's lecture slides now live in the CodePlatoon GitHub organization. This page is here:</p>
+  <a class="go" id="go" href="https://codeplatoon.github.io/se-immersive-live-slides/intro-react/lecture-11-router-intro/slides.html">https://codeplatoon.github.io/se-immersive-live-slides/intro-react/lecture-11-router-intro/slides.html</a>
+  <p><b>Update your bookmark.</b> This old address will stop working soon.</p>
+  <p class="old" id="old"></p>
+  <p class="hub">All lectures: <a href="https://codeplatoon.github.io/se-immersive-live-slides/">https://codeplatoon.github.io/se-immersive-live-slides/</a></p>
+</main>
+<script>
+  { // keep the slide number (#12) and any ?query on the new link
+    const a = document.getElementById('go')
+    if (location.search || location.hash) { a.href = a.href.split(/[?#]/)[0] + location.search + location.hash; a.textContent = a.href }
+  }
+  document.getElementById('old').textContent = 'Old address: ' + location.href</script>
 </body>
 </html>

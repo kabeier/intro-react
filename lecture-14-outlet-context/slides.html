@@ -3,287 +3,42 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Unit 8 · Lecture 2 · useOutletContext</title>
-<link rel="stylesheet" href="../shared/deck.css?v=2">
-<link rel="stylesheet" href="../shared/filetree.css?v=2">
-<link rel="stylesheet" href="../shared/livepad.css?v=9">
-<link rel="stylesheet" href="../shared/state-map.css?v=2">
+<meta name="robots" content="noindex">
+<link rel="canonical" href="https://codeplatoon.github.io/se-immersive-live-slides/intro-react/lecture-14-outlet-context/slides.html">
+<title>Moved · Code Platoon Lectures</title>
 <style>
-  .slide.code { padding: 60px 64px 36px; }
-  .slide.code h2 { font-size: 44px; margin: 0; display: flex; align-items: baseline; gap: 18px; }
-  .slide.code h2 .say { font: 500 22px var(--mono); color: var(--muted); }
-  .slide.code .livepad { flex: 1; height: auto; min-height: 0; }
-  .loop { display: flex; gap: 18px; align-items: center; font: 700 30px var(--mono); }
-  .loop div { padding: 18px 26px; border-radius: 10px; border: 3px solid var(--ink); }
-  .loop .r { background: #fde2e1; } .loop .g { background: #dcf5e4; } .loop .b { background: #e3ecff; }
-  .loop span { color: var(--muted); }
-  .slide.sm-slide { padding: 56px 64px 32px; }
-  .slide.sm-slide h2 { font-size: 44px; margin: 0; display: flex; align-items: baseline; gap: 18px; }
-  .slide.sm-slide h2 .say { font: 500 20px var(--mono); color: var(--muted); }
+:root { --on-accent:#fff; --bg:#f6f7f9; --card:#fff; --ink:#1b2230; --muted:#5b6475; --accent:#1f5eff; --line:#dde1e8; }
+@media (prefers-color-scheme: dark) { :root { --bg:#12151b; --card:#1b2029; --ink:#e8ebf1; --muted:#9aa3b2; --accent:#7ea2ff; --line:#2c3341; --on-accent:#0b1020; } }
+* { box-sizing: border-box; }
+body { margin:0; min-height:100vh; display:grid; place-items:center; background:var(--bg); color:var(--ink);
+       font: 18px/1.55 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; padding:16px; }
+main { max-width:640px; width:100%; background:var(--card); border:1px solid var(--line); border-radius:14px; padding:36px 32px; }
+.tag { display:inline-block; font-size:13px; font-weight:600; letter-spacing:.06em; text-transform:uppercase; color:var(--accent); margin-bottom:8px; }
+h1 { font-size:30px; line-height:1.2; margin:0 0 12px; }
+p { margin:0 0 16px; color:var(--muted); }
+a.go { display:block; margin:20px 0; padding:16px 18px; border-radius:10px; background:var(--accent); color:var(--on-accent); text-decoration:none;
+       font-weight:600; word-break:break-all; }
+a.go:hover { filter:brightness(1.08); }
+.old { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size:14px; text-decoration:line-through; color:var(--muted); word-break:break-all; }
+.hub { font-size:16px; }
+.hub a { color:var(--accent); }
 </style>
 </head>
-<body data-minutes="40">
-<div class="stage">
-
-<section class="slide title" data-seg="Open" data-at="0">
-  <div class="kicker">Front-End · Unit 8: React Router Hooks · Lecture 2 of 2</div>
-  <h1>useOutletContext: state that survives a change of page.</h1>
-  <p class="sub">The cards, the count, and Pikachu loading once.</p>
-  <aside class="notes">
-    <p class="plan"><b>The plan:</b> Today we fix a real bug: the cards and the count disappear when you change page. By the end, Pikachu loads only once too.</p><p><b>Before class</b>: <b>Ctrl+Shift+R</b>, <b>F</b>, <b>P</b>. Show the bug first: search, About, Home: gone.</p></aside>
-</section>
-
-<section class="slide" data-seg="Why" data-at="1">
-  <h2>Why the cards disappear</h2>
-  <table class="dbt small">
-    <tr><th>Step</th><th>What React does</th></tr>
-    <tr><td>search Bulbasaur</td><td>PokeSearch's list: [pikachu, bulbasaur]</td></tr>
-    <tr><td>click About</td><td class="pk">HomePage unmounts: PokeSearch's state is thrown away</td></tr>
-    <tr><td>click Home</td><td>HomePage mounts fresh: list = [] (then Pikachu loads again)</td></tr>
-  </table>
-  <p class="bottomline">State dies with the component that owns it.</p>
-  <aside class="notes">
-    <p class="plan"><b>The plan:</b> Why the cards disappear: leaving a page throws away its state.</p><p>The console shows the mounted/unmounted logs.</p></aside>
-</section>
-
-<section class="slide" data-seg="Concept" data-at="3">
-  <h2>Move it up to the layout</h2>
-  <div class="loop"><div class="g">App<br><small>owns the list; never unmounts</small></div><span>→ &lt;Outlet context={…} /&gt; →</span><div class="b">any page<br><small>useOutletContext()</small></div></div>
-  <ul class="small" style="margin-top:28px">
-    <li>Same rule as unit 5: shared state lives in the closest common parent</li>
-    <li>Pages aren't written as tags in App, so no props: the Outlet carries a context</li>
-    <li>Inside the page it's normal props again (PokeSearch → PokeContainer → PokeCard)</li>
-  </ul>
-  <p class="bottomline">The layout owns what every page needs.</p>
-  <aside class="notes">
-    <p class="plan"><b>The plan:</b> The fix: move the state up to App, which never leaves, and pass it down through the Outlet.</p><p><b>Different from the curriculum</b> (until merged): context is not "global state"; only pages under that Outlet can read it.</p></aside>
-</section>
-
-<section class="slide sm-slide" data-seg="Concept" data-at="5">
-  <h2>Where state lives <span class="say">click the nav · change values · ⬆ App</span></h2>
-  <div class="sm"></div>
-  <aside class="notes">
-    <p class="plan"><b>The plan:</b> A clickable picture of our app: pages mount and unmount, their state is thrown away, then we move state up to App. Next slide we code it.</p>
-    <p><b>How to read it:</b> each color is one piece of state. The tag is where it <b>lives</b> (useState). Pills of the same color are the <b>props</b> carrying it down. Dots running down a wire = the value going to a child. Dots running up = a child calling the setter.</p>
-    <p><b>Click-through, about 3 minutes.</b> Ask them to predict before each nav click.</p>
-    <ol>
-      <li>Wait for Pikachu to appear. Point at the <b>mount log</b>: PokeSearch's effect fetched it.</li>
-      <li>Click <b>Change Title</b> in the dark <b>Heading</b> box: the green <b>heading</b> tag becomes "Pokemon Project: Day 2". Heading sits in App, <b>next to</b> the Outlet, not in it.</li>
-      <li>Click <b>Click me!</b> twice: the orange <b>count</b> tag in Counter goes to 2. No wires: count never leaves Counter.</li>
-      <li>Type <b>bulbasaur</b> and press <b>Search</b>. Teal dots go up PokeForm → PokeSearch (handleSubmit), then purple dots go down PokeSearch → PokeContainer → each PokeCard.</li>
-      <li>Click <b>Shiny</b> on Bulbasaur (gold: state that lives in the card).</li>
-      <li><b>Ask:</b> "If I click About, what happens to count and the cards?" Click <b>About</b>. HomePage goes red and leaves; the log lists every component that unmounts and every value thrown away. The green heading line says <b>kept</b>: Heading never unmounts, so its state stays. The shelf on the right shows HomePage back on the shelf.</li>
-      <li>Click <b>Home</b>: count is 0, the list is just Pikachu again (the effect ran again).</li>
-      <li>Click <b>⬆ App</b> on <b>pokemonList</b>. The tag moves into App, the Outlet line now reads <code>context={{ pokemonList, setPokemonList }}</code>, and PokeSearch's tag says <b>useOutletContext()</b> (dashed = borrowed, not owned). Point at the wire: App → Outlet → PokeSearch → PokeContainer → cards. Inside the page it is the same prop drilling as before.</li>
-      <li>Search Bulbasaur again, go to <b>About</b> and back: the cards survive. The <b>shiny</b> resets: the card itself unmounted, and that is fine.</li>
-      <li><b>Ask:</b> "What about count?" Let them tell you to click <b>⬆ App</b> on count. Click it 3 times, About, Home: still 3.</li>
-      <li>Optional: <b>Log In</b>, type a name, Home, Log In again: the username resets. Not everything should move up: only state the app needs after you leave the page.</li>
-      <li>Optional teaser for slide 7: with the list in App, <b>Remove</b> Pikachu, About, Home. Pikachu comes back: PokeSearch's start-up effect ran again.</li>
-    </ol>
-    <p><b>Reset diagram</b> (bottom right) starts it over.</p>
-  </aside>
-</section>
-
-<section class="slide code" data-seg="Code along: list" data-at="8">
-  <h2>The cards survive <span class="say">navigation.cy.js · App.jsx · PokeSearch.jsx</span></h2>
-  <div class="livepad" data-lesson="outlet-context" data-start="null" data-steps="f1s1 f1s2 f1s3 f1s4" data-files="cypress/e2e/navigation.cy.js src/App.jsx src/components/PokeSearch/PokeSearch.jsx"></div>
-  <aside class="notes">
-    <p class="plan"><b>The plan:</b> We move the card list up to App, and a test proves the cards survive a trip to About.</p>
-    <p><b>** CODE ALONG, about 6 minutes. **</b> Red, then green.</p>
-<!-- steps:outlet-context:f1 -->
-<table style="border-collapse:collapse;font-size:15px;margin:6px 0"><tr><th style="padding:4px 10px;border-bottom:1px solid #34405a;vertical-align:top">Press</th><th style="padding:4px 10px;border-bottom:1px solid #34405a;vertical-align:top">File</th><th style="padding:4px 10px;border-bottom:1px solid #34405a;vertical-align:top">Types</th><th style="padding:4px 10px;border-bottom:1px solid #34405a;vertical-align:top">Say</th></tr>
-<tr><td style="padding:4px 10px;border-bottom:1px solid #34405a;vertical-align:top"><b>N 1</b></td><td style="padding:4px 10px;border-bottom:1px solid #34405a;vertical-align:top"><code>cypress/e2e/navigation.cy.js</code></td><td style="padding:4px 10px;border-bottom:1px solid #34405a;vertical-align:top"><code>it('keeps searched cards after visiting anot…</code></td><td style="padding:4px 10px;border-bottom:1px solid #34405a;vertical-align:top">Test first: search, leave, come back. Red: Bulbasaur is gone, the page started over.</td></tr>
-<tr><td style="padding:4px 10px;border-bottom:1px solid #34405a;vertical-align:top"><b>N 2</b></td><td style="padding:4px 10px;border-bottom:1px solid #34405a;vertical-align:top"><code>src/App.jsx</code></td><td style="padding:4px 10px;border-bottom:1px solid #34405a;vertical-align:top"><code>import { useEffect, useState } from 'react'</code></td><td style="padding:4px 10px;border-bottom:1px solid #34405a;vertical-align:top">The list lives in App now, and the Outlet hands it to whatever page is showing.</td></tr>
-<tr><td style="padding:4px 10px;border-bottom:1px solid #34405a;vertical-align:top"><b>N 3</b></td><td style="padding:4px 10px;border-bottom:1px solid #34405a;vertical-align:top"><code>src/components/PokeSearch/PokeSearch.jsx</code></td><td style="padding:4px 10px;border-bottom:1px solid #34405a;vertical-align:top"><code>const { pokemonList, setPokemonList } = useO…</code></td><td style="padding:4px 10px;border-bottom:1px solid #34405a;vertical-align:top">PokeSearch reads it instead of owning it…</td></tr>
-<tr><td style="padding:4px 10px;border-bottom:1px solid #34405a;vertical-align:top"><b>N 4</b></td><td style="padding:4px 10px;border-bottom:1px solid #34405a;vertical-align:top"><code>src/components/PokeSearch/PokeSearch.jsx</code></td><td style="padding:4px 10px;border-bottom:1px solid #34405a;vertical-align:top"><code>import axios from 'axios'</code></td><td style="padding:4px 10px;border-bottom:1px solid #34405a;vertical-align:top">…imported from the router. Run the test: green.</td></tr>
-</table>
-<!-- /steps -->
-  </aside>
-</section>
-
-<section class="slide" data-seg="Concept" data-at="14">
-  <h2>Reading useOutletContext</h2>
-  <pre style="font-size:24px">// App.jsx
-&lt;Outlet context={{ pokemonList, setPokemonList }} /&gt;
-
-// any page (or a component inside it)
-const { pokemonList, setPokemonList } = useOutletContext()</pre>
-  <p class="bottomline">Same names on both sides: it's one object.</p>
-  <aside class="notes">
-    <p class="plan"><b>The plan:</b> We read useOutletContext: how state gets from App down to a page.</p><p>Fix It: a renamed key, an array instead of an object, the hook used in App itself.</p></aside>
-</section>
-
-<section class="slide" data-seg="Concept" data-at="16">
-  <h2>A new bug: Pikachu comes back</h2>
-  <table class="dbt small">
-    <tr><th>Step</th><th>Happens</th></tr>
-    <tr><td>remove Pikachu</td><td>the list in App: []</td></tr>
-    <tr><td>About, then Home</td><td class="pk">PokeSearch mounts again → its start-up effect fetches Pikachu → added again</td></tr>
-  </table>
-  <p class="bottomline">Start-up work for the app belongs where the app starts: App.</p>
-  <aside class="notes">
-    <p class="plan"><b>The plan:</b> That fix makes a new bug: remove Pikachu, come back, and Pikachu returns.</p><p>The instructor's version of this lesson had this bug; the test below catches it.</p></aside>
-</section>
-
-<section class="slide code" data-seg="Code along: Pikachu" data-at="18">
-  <h2>Pikachu loads once <span class="say">navigation.cy.js · PokeSearch.jsx · App.jsx</span></h2>
-  <div class="livepad" data-lesson="outlet-context" data-start="f1s4" data-steps="f2s1 f2s2 f2s3 f2s4" data-files="cypress/e2e/navigation.cy.js src/App.jsx src/components/PokeSearch/PokeSearch.jsx"></div>
-  <aside class="notes">
-    <p class="plan"><b>The plan:</b> We move the Pikachu request up to App, so it runs once. A test proves a removed Pikachu stays gone.</p>
-    <p><b>** CODE ALONG, about 6 minutes. **</b> The test searches Charizard so Pikachu's old request has time to arrive: an honest count.</p>
-<!-- steps:outlet-context:f2 -->
-<table style="border-collapse:collapse;font-size:15px;margin:6px 0"><tr><th style="padding:4px 10px;border-bottom:1px solid #34405a;vertical-align:top">Press</th><th style="padding:4px 10px;border-bottom:1px solid #34405a;vertical-align:top">File</th><th style="padding:4px 10px;border-bottom:1px solid #34405a;vertical-align:top">Types</th><th style="padding:4px 10px;border-bottom:1px solid #34405a;vertical-align:top">Say</th></tr>
-<tr><td style="padding:4px 10px;border-bottom:1px solid #34405a;vertical-align:top"><b>N 1</b></td><td style="padding:4px 10px;border-bottom:1px solid #34405a;vertical-align:top"><code>cypress/e2e/navigation.cy.js</code></td><td style="padding:4px 10px;border-bottom:1px solid #34405a;vertical-align:top"><code>it('does not bring Pikachu back after it was…</code></td><td style="padding:4px 10px;border-bottom:1px solid #34405a;vertical-align:top">Test first. Searching Charizard gives the old request time to arrive, so the count is honest. Red: two cards.</td></tr>
-<tr><td style="padding:4px 10px;border-bottom:1px solid #34405a;vertical-align:top"><b>N 2</b></td><td style="padding:4px 10px;border-bottom:1px solid #34405a;vertical-align:top"><code>src/components/PokeSearch/PokeSearch.jsx</code></td><td style="padding:4px 10px;border-bottom:1px solid #34405a;vertical-align:top"><code>(deletes code)</code></td><td style="padding:4px 10px;border-bottom:1px solid #34405a;vertical-align:top">Cut the Pikachu effect from PokeSearch…</td></tr>
-<tr><td style="padding:4px 10px;border-bottom:1px solid #34405a;vertical-align:top"><b>N 3</b></td><td style="padding:4px 10px;border-bottom:1px solid #34405a;vertical-align:top"><code>src/App.jsx</code></td><td style="padding:4px 10px;border-bottom:1px solid #34405a;vertical-align:top"><code>return () =&gt; console.log('page unmounted')</code></td><td style="padding:4px 10px;border-bottom:1px solid #34405a;vertical-align:top">…and paste it into App. App never unmounts, so it runs once per visit.<br><b>✓ The right way:</b> replaces The list and the Pikachu start-up effect live in PokeSearch. Fine for one page; once there are pages, they reset every time Home opens.</td></tr>
-<tr><td style="padding:4px 10px;border-bottom:1px solid #34405a;vertical-align:top"><b>N 4</b></td><td style="padding:4px 10px;border-bottom:1px solid #34405a;vertical-align:top"><code>src/App.jsx</code></td><td style="padding:4px 10px;border-bottom:1px solid #34405a;vertical-align:top"><code>import { useEffect, useState } from 'react'</code></td><td style="padding:4px 10px;border-bottom:1px solid #34405a;vertical-align:top">App needs axios now. Run the tests: green.</td></tr>
-</table>
-<!-- /steps -->
-  </aside>
-</section>
-
-<section class="slide activity" data-seg="Your turn: count" data-at="24">
-  <h2>Your turn: make the count survive</h2>
-  <div class="countdown" data-sec="600"></div>
-  <ol class="steps">
-    <li>Click <b>Click me!</b> a few times, go to <b>About</b>, come back: the count is <b>0</b> again</li>
-    <li>Do what we just did for the list: move the count's <b>state up to App</b></li>
-    <li>Send it through the <b>same</b> <code>&lt;Outlet context&gt;</code></li>
-    <li>Read it in <b>Counter</b> with <code>useOutletContext()</code></li>
-  </ol>
-  <p class="bottomline">Done = click, About, Home: the count is still there.</p>
-  <aside class="notes">
-    <p class="plan"><b>The plan:</b> Students move the click count to App on their own, the same way we moved the list. Then the next slide shows the answer.</p>
-    <p><b>10 minutes.</b> <b>Click the timer</b> to start it (click again to pause); <b>R</b> resets it.</p>
-    <p><b>Say:</b> "Same problem as the list, same fix. You have 10 minutes. Then I'll show my answer."</p>
-    <p><b>Walk around. If they're stuck:</b></p>
-    <ul>
-      <li>Where is <code>useState(0)</code> now? (in Counter) Where should it live? (App, which never unmounts)</li>
-      <li>The context is <b>one object</b>: add <code>count, setCount</code> next to <code>pokemonList, setPokemonList</code>.</li>
-      <li>In Counter: <code>const { count, setCount } = useOutletContext()</code>, and delete its own <code>useState</code>.</li>
-      <li>"setCount is not a function": they put <code>count</code> in the context but forgot <code>setCount</code>.</li>
-    </ul>
-    <p><b>After the timer:</b> next slide, press <b>N</b> through the steps as the answer. ▶ Run tests: 33 green.</p>
-  </aside>
-</section>
-
-<section class="slide code" data-seg="Code along: count" data-at="34">
-  <h2>The count survives too <span class="say">navigation.cy.js · App.jsx · Counter.jsx</span></h2>
-  <div class="livepad" data-lesson="outlet-context" data-start="f2s4" data-steps="f3s1 f3s2 f3s3 f3s4 f3s5" data-files="cypress/e2e/navigation.cy.js src/App.jsx src/components/Counter/Counter.jsx"></div>
-  <aside class="notes">
-    <p class="plan"><b>The plan:</b> Same problem, same fix: the click count moves to App too. That takes us to 33 green tests.</p>
-    <p><b>** CODE ALONG, about 4 minutes. **</b> ▶ Run tests: 33 green.</p>
-<!-- steps:outlet-context:f3 -->
-<table style="border-collapse:collapse;font-size:15px;margin:6px 0"><tr><th style="padding:4px 10px;border-bottom:1px solid #34405a;vertical-align:top">Press</th><th style="padding:4px 10px;border-bottom:1px solid #34405a;vertical-align:top">File</th><th style="padding:4px 10px;border-bottom:1px solid #34405a;vertical-align:top">Types</th><th style="padding:4px 10px;border-bottom:1px solid #34405a;vertical-align:top">Say</th></tr>
-<tr><td style="padding:4px 10px;border-bottom:1px solid #34405a;vertical-align:top"><b>N 1</b></td><td style="padding:4px 10px;border-bottom:1px solid #34405a;vertical-align:top"><code>cypress/e2e/navigation.cy.js</code></td><td style="padding:4px 10px;border-bottom:1px solid #34405a;vertical-align:top"><code>it('keeps the click count across pages', () …</code></td><td style="padding:4px 10px;border-bottom:1px solid #34405a;vertical-align:top">Test first. Red: back to 0.</td></tr>
-<tr><td style="padding:4px 10px;border-bottom:1px solid #34405a;vertical-align:top"><b>N 2</b></td><td style="padding:4px 10px;border-bottom:1px solid #34405a;vertical-align:top"><code>src/App.jsx</code></td><td style="padding:4px 10px;border-bottom:1px solid #34405a;vertical-align:top"><code>const [pokemonList, setPokemonList] = useSta…</code></td><td style="padding:4px 10px;border-bottom:1px solid #34405a;vertical-align:top">count in App…</td></tr>
-<tr><td style="padding:4px 10px;border-bottom:1px solid #34405a;vertical-align:top"><b>N 3</b></td><td style="padding:4px 10px;border-bottom:1px solid #34405a;vertical-align:top"><code>src/App.jsx</code></td><td style="padding:4px 10px;border-bottom:1px solid #34405a;vertical-align:top"><code>&lt;Outlet context={{ pokemonList, setPokemonLi…</code></td><td style="padding:4px 10px;border-bottom:1px solid #34405a;vertical-align:top">…added to the context…</td></tr>
-<tr><td style="padding:4px 10px;border-bottom:1px solid #34405a;vertical-align:top"><b>N 4</b></td><td style="padding:4px 10px;border-bottom:1px solid #34405a;vertical-align:top"><code>src/components/Counter/Counter.jsx</code></td><td style="padding:4px 10px;border-bottom:1px solid #34405a;vertical-align:top"><code>import { useEffect } from 'react'</code></td><td style="padding:4px 10px;border-bottom:1px solid #34405a;vertical-align:top">…and Counter reads it.</td></tr>
-<tr><td style="padding:4px 10px;border-bottom:1px solid #34405a;vertical-align:top"><b>N 5</b></td><td style="padding:4px 10px;border-bottom:1px solid #34405a;vertical-align:top"><code>src/components/Counter/Counter.jsx</code></td><td style="padding:4px 10px;border-bottom:1px solid #34405a;vertical-align:top"><code>const { count, setCount } = useOutletContext()</code></td><td style="padding:4px 10px;border-bottom:1px solid #34405a;vertical-align:top">Same names, so nothing else in Counter changes. Run the tests: 33 green.</td></tr>
-</table>
-<!-- /steps -->
-  </aside>
-</section>
-
-<section class="slide" data-seg="Concept" data-at="38">
-  <h2>What about shiny?</h2>
-  <table class="dbt small">
-    <tr><th>State</th><th>Lives in</th><th>Survives a page change?</th></tr>
-    <tr><td>the list, the count</td><td>App</td><td class="pk">yes</td></tr>
-    <tr><td>one card's shiny</td><td>PokeCard</td><td>no: the card unmounts</td></tr>
-  </table>
-  <p class="bottomline">To keep it, lift it: App holds the shiny ids. Same rule, one more time.</p>
-  <aside class="notes">
-    <p class="plan"><b>The plan:</b> Why shiny still resets, and what it would take to keep it.</p><p>Optional extension (instructor's call): shinyIds in App, toggleShiny(id) in the context. The curriculum's "shiny survives navigation" test needs it.</p></aside>
-</section>
-
-<section class="slide" data-seg="Concept" data-at="40">
-  <h2>Where should this state live?</h2>
-  <table class="dbt small">
-    <tr><th>State</th><th>Where</th></tr>
-    <tr><td>the text in the search box</td><td>PokeSearch (fine to lose)</td></tr>
-    <tr><td>the team of cards</td><td class="pk">App (outlet context)</td></tr>
-    <tr><td>the details page's Pokemon</td><td>PokemonDetailsPage (comes from the URL)</td></tr>
-    <tr><td>the logged-in user (later)</td><td class="pk">App, or the server</td></tr>
-  </table>
-  <p class="bottomline">Ask: who needs it, and must it survive a page change?</p>
-  <aside class="notes">
-    <p class="plan"><b>The plan:</b> A review: where should each piece of state live?</p><p>Quick class discussion, 1 minute.</p></aside>
-</section>
-
-<section class="slide" data-seg="Wrap up" data-at="41">
-  <h2>The suite now: 33 tests</h2>
-  <table class="dbt small">
-    <tr><th>New today</th><th>Guards</th></tr>
-    <tr><td>keeps searched cards after visiting another page</td><td>the list lives in App</td></tr>
-    <tr><td>does not bring Pikachu back after it was removed</td><td>start-up work runs once</td></tr>
-    <tr><td>keeps the click count across pages</td><td>count lives in App</td></tr>
-  </table>
-  <p class="bottomline">Each one leaves a page and comes back.</p>
-  <aside class="notes">
-    <p class="plan"><b>The plan:</b> The test suite now: 33 tests, and what each new one guards.</p><p>Unit 9 runs all 33 on GitHub for every push.</p></aside>
-</section>
-
-<section class="slide activity" data-seg="Activity: Fix it" data-at="42">
-  <h2>Activity: Fix it (outlet context)</h2>
-  <div class="countdown" data-sec="360"></div>
-  <ol class="steps">
-    <li>Open <b>Fix it</b> → <b>Unit 8 · Lecture 2</b></li>
-    <li>Navigate away and back: does the state survive?</li>
-    <li>Fix, press <b>Fix</b>: all 33 tests must pass</li>
-    <li>Do 1–6. Fast? Try 7–10</li>
-  </ol>
-  <p class="muted small" style="margin-top:24px">Page: <a href="../fixit.html?lesson=outlet-context" target="_blank" rel="noopener">fixit.html?lesson=outlet-context</a></p>
-  <aside class="notes">
-    <p class="plan"><b>The plan:</b> Students fix broken outlet context on their own. Problems 1 to 6.</p><p>6 minutes.</p></aside>
-</section>
-
-<section class="slide" data-seg="Wrap up" data-at="48">
-  <h2>Mental model</h2>
-  <ul>
-    <li>Leaving a page unmounts it and its state</li>
-    <li>The layout (App) never unmounts: shared state lives there</li>
-    <li>&lt;Outlet context={…} /&gt; down, useOutletContext() in the page</li>
-    <li>Start-up work for the whole app runs in App</li>
-  </ul>
-  <p class="bottomline">Next unit: put it online, and let GitHub run the tests.</p>
-  <aside class="notes">
-    <p class="plan"><b>The plan:</b> The mental model: leaving a page unmounts it, and the layout never does.</p><p>—</p></aside>
-</section>
-
-<section class="slide" data-seg="Wrap up" data-at="50">
-  <h2>Homework, Part II</h2>
-  <ol class="steps small">
-    <li><b>Rick and Morty IV</b></li>
-  </ol>
-  <p class="small">Stretch: <b>News Site III</b>, <b>News Site IV</b></p>
-  <p class="bottomline">Links are on the class site.</p>
-  <aside class="notes">
-    <p class="plan"><b>The plan:</b> Walk through Homework Part II.</p><p>R&amp;M IV's favorites page is this lecture's pattern: favorites in App, shared through the Outlet.</p></aside>
-</section>
-
-</div>
-
-<script src="../shared/deck.js?v=3"></script>
-<script src="../shared/course.js?v=7"></script>
-<script src="../shared/course/create-vite-react.js?v=1"></script>
-<script src="../shared/course/react-vite.js?v=2"></script>
-<script src="../shared/course/async-requests.js?v=2"></script>
-<script src="../shared/course/cypress-react.js?v=2"></script>
-<script src="../shared/course/cypress-assertions.js?v=2"></script>
-<script src="../shared/course/hooks-usestate.js?v=2"></script>
-<script src="../shared/course/hooks-useeffect.js?v=3"></script>
-<script src="../shared/course/components-props.js?v=1"></script>
-<script src="../shared/course/component-state.js?v=1"></script>
-<script src="../shared/course/utilities-tailwind.js?v=3"></script>
-<script src="../shared/course/utilities-bootstrap.js?v=4"></script>
-<script src="../shared/course/router-intro.js?v=3"></script>
-<script src="../shared/course/router-pages.js?v=3"></script>
-<script src="../shared/course/router-hooks.js?v=3"></script>
-<script src="../shared/course/outlet-context.js?v=3"></script>
-<script src="../shared/filetree.js?v=2"></script>
-<script src="../shared/livepad.js?v=15"></script>
-<script src="../shared/cyrunner.js?v=6"></script>
-<script src="../shared/state-map.js?v=2"></script>
+<body>
+<main>
+  <div class="tag">This page has moved</div>
+  <h1>These slides have a new home</h1>
+  <p>Code Platoon's lecture slides now live in the CodePlatoon GitHub organization. This page is here:</p>
+  <a class="go" id="go" href="https://codeplatoon.github.io/se-immersive-live-slides/intro-react/lecture-14-outlet-context/slides.html">https://codeplatoon.github.io/se-immersive-live-slides/intro-react/lecture-14-outlet-context/slides.html</a>
+  <p><b>Update your bookmark.</b> This old address will stop working soon.</p>
+  <p class="old" id="old"></p>
+  <p class="hub">All lectures: <a href="https://codeplatoon.github.io/se-immersive-live-slides/">https://codeplatoon.github.io/se-immersive-live-slides/</a></p>
+</main>
+<script>
+  { // keep the slide number (#12) and any ?query on the new link
+    const a = document.getElementById('go')
+    if (location.search || location.hash) { a.href = a.href.split(/[?#]/)[0] + location.search + location.hash; a.textContent = a.href }
+  }
+  document.getElementById('old').textContent = 'Old address: ' + location.href</script>
 </body>
 </html>

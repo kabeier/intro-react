@@ -3,224 +3,42 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Unit 3 · Lecture 2 · Cypress Assertions</title>
-<link rel="stylesheet" href="../shared/deck.css?v=2">
-<link rel="stylesheet" href="../shared/filetree.css?v=2">
-<link rel="stylesheet" href="../shared/livepad.css?v=9">
+<meta name="robots" content="noindex">
+<link rel="canonical" href="https://codeplatoon.github.io/se-immersive-live-slides/intro-react/lecture-4-cypress-assertions/slides.html">
+<title>Moved · Code Platoon Lectures</title>
 <style>
-  .slide.code { padding: 60px 64px 36px; }
-  .slide.code h2 { font-size: 44px; margin: 0; display: flex; align-items: baseline; gap: 18px; }
-  .slide.code h2 .say { font: 500 22px var(--mono); color: var(--muted); }
-  .slide.code .livepad { flex: 1; height: auto; min-height: 0; }
+:root { --on-accent:#fff; --bg:#f6f7f9; --card:#fff; --ink:#1b2230; --muted:#5b6475; --accent:#1f5eff; --line:#dde1e8; }
+@media (prefers-color-scheme: dark) { :root { --bg:#12151b; --card:#1b2029; --ink:#e8ebf1; --muted:#9aa3b2; --accent:#7ea2ff; --line:#2c3341; --on-accent:#0b1020; } }
+* { box-sizing: border-box; }
+body { margin:0; min-height:100vh; display:grid; place-items:center; background:var(--bg); color:var(--ink);
+       font: 18px/1.55 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; padding:16px; }
+main { max-width:640px; width:100%; background:var(--card); border:1px solid var(--line); border-radius:14px; padding:36px 32px; }
+.tag { display:inline-block; font-size:13px; font-weight:600; letter-spacing:.06em; text-transform:uppercase; color:var(--accent); margin-bottom:8px; }
+h1 { font-size:30px; line-height:1.2; margin:0 0 12px; }
+p { margin:0 0 16px; color:var(--muted); }
+a.go { display:block; margin:20px 0; padding:16px 18px; border-radius:10px; background:var(--accent); color:var(--on-accent); text-decoration:none;
+       font-weight:600; word-break:break-all; }
+a.go:hover { filter:brightness(1.08); }
+.old { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size:14px; text-decoration:line-through; color:var(--muted); word-break:break-all; }
+.hub { font-size:16px; }
+.hub a { color:var(--accent); }
 </style>
 </head>
-<body data-minutes="40">
-<div class="stage">
-
-<section class="slide title" data-seg="Open" data-at="0">
-  <div class="kicker">Front-End · Unit 3: End-to-End Testing · Lecture 2 of 2</div>
-  <h1>Test every feature, with tests that can fail.</h1>
-  <p class="sub">pokemon.cy.js: searches, edge cases, and what must NOT happen.</p>
-  <aside class="notes">
-    <p class="plan"><b>The plan:</b> Today we test every feature of the search, and check that each test can really fail.</p>
-    <p><b>Before class</b>: app in Docker; <code>npm run cy:open</code> works on your laptop. <b>Ctrl+Shift+R</b>, <b>F</b>, <b>P</b>.</p>
-    <p>Every test calls the real PokeAPI, so the laptop needs internet.</p>
-  </aside>
-</section>
-
-<section class="slide" data-seg="Concept" data-at="1">
-  <h2>Test what the user sees, not how the code works</h2>
-  <div class="cols">
-    <div class="card green"><h3>Test this</h3><p>"Search Bulbasaur → its card appears with its picture"</p></div>
-    <div class="card red"><h3>Not this</h3><p>"generateCard was called", "the div has class card"</p></div>
-  </div>
-  <p class="bottomline">Then the tests survive a rewrite: unit 4 replaces generateCard, and these tests stay green.</p>
-  <aside class="notes">
-    <p class="plan"><b>The plan:</b> The main rule: test what the user sees, not how the code works.</p><p>Say: "If a user can't tell the difference, the test shouldn't either."</p></aside>
-</section>
-
-<section class="slide" data-seg="Concept" data-at="3">
-  <h2>Our features → our tests</h2>
-  <table class="dbt small">
-    <tr><th>The app…</th><th>Test</th></tr>
-    <tr><td>shows a card for a search</td><td>should render a Pokemon card for the user's search</td></tr>
-    <tr><td>can show many cards</td><td>should render MULTIPLE Pokemon cards</td></tr>
-    <tr><td>clears the box after a search</td><td>clears the input after a search</td></tr>
-    <tr><td>ignores an empty search</td><td>does nothing on an empty search</td></tr>
-    <tr><td>never draws a card twice</td><td>does not add the same Pokemon twice</td></tr>
-    <tr><td>tells you when a name doesn't exist</td><td>alerts when a Pokemon does not exist</td></tr>
-  </table>
-  <p class="bottomline">One test per behaviour, named like a sentence.</p>
-  <aside class="notes">
-    <p class="plan"><b>The plan:</b> Our list of features, and the test each one gets.</p><p>Write this list first; it is the test plan.</p></aside>
-</section>
-
-<section class="slide code" data-seg="Code along: search" data-at="5">
-  <h2>A search shows a card <span class="say">cypress/e2e/pokemon.cy.js</span></h2>
-  <div class="livepad" data-lesson="cypress-assertions" data-start="null" data-steps="f1s1 f1s2 f1s3" data-files="cypress/e2e/pokemon.cy.js src/App.jsx"></div>
-  <aside class="notes">
-    <p class="plan"><b>The plan:</b> We start pokemon.cy.js with the core test: type a name, search, and a card appears with its picture.</p>
-    <p><b>** CODE ALONG, about 4 minutes. **</b> ▶ Run tests after N 2 and N 3.</p>
-<!-- steps:cypress-assertions:f1 -->
-<table style="border-collapse:collapse;font-size:15px;margin:6px 0"><tr><th style="padding:4px 10px;border-bottom:1px solid #34405a;vertical-align:top">Press</th><th style="padding:4px 10px;border-bottom:1px solid #34405a;vertical-align:top">File</th><th style="padding:4px 10px;border-bottom:1px solid #34405a;vertical-align:top">Types</th><th style="padding:4px 10px;border-bottom:1px solid #34405a;vertical-align:top">Say</th></tr>
-<tr><td style="padding:4px 10px;border-bottom:1px solid #34405a;vertical-align:top"><b>N 1</b></td><td style="padding:4px 10px;border-bottom:1px solid #34405a;vertical-align:top"><code>cypress/e2e/pokemon.cy.js</code></td><td style="padding:4px 10px;border-bottom:1px solid #34405a;vertical-align:top"><code>beforeEach(() =&gt; {</code></td><td style="padding:4px 10px;border-bottom:1px solid #34405a;vertical-align:top">A second spec file, one per feature area. Fresh page before every test.</td></tr>
-<tr><td style="padding:4px 10px;border-bottom:1px solid #34405a;vertical-align:top"><b>N 2</b></td><td style="padding:4px 10px;border-bottom:1px solid #34405a;vertical-align:top"><code>cypress/e2e/pokemon.cy.js</code></td><td style="padding:4px 10px;border-bottom:1px solid #34405a;vertical-align:top"><code>it('should render a Pokemon card for the use…</code></td><td style="padding:4px 10px;border-bottom:1px solid #34405a;vertical-align:top">Type, click, check. The card id comes from generateCard: name + "-card".</td></tr>
-<tr><td style="padding:4px 10px;border-bottom:1px solid #34405a;vertical-align:top"><b>N 3</b></td><td style="padding:4px 10px;border-bottom:1px solid #34405a;vertical-align:top"><code>cypress/e2e/pokemon.cy.js</code></td><td style="padding:4px 10px;border-bottom:1px solid #34405a;vertical-align:top"><code>cy.get('#bulbasaur-card img').should('have.a…</code></td><td style="padding:4px 10px;border-bottom:1px solid #34405a;vertical-align:top">The picture has an alt, and it is the normal picture (we add the shiny one in a future lecture).</td></tr>
-</table>
-<!-- /steps -->
-  </aside>
-</section>
-
-<section class="slide" data-seg="Concept" data-at="9">
-  <h2>The commands and assertions we use</h2>
-  <table class="dbt small">
-    <tr><th>Command</th><th>Does</th><th>Assertion</th><th>Checks</th></tr>
-    <tr><td><code>.type('x{enter}')</code></td><td>types, then Enter</td><td><code>be.visible</code></td><td>on screen</td></tr>
-    <tr><td><code>.click()</code></td><td>clicks</td><td><code>have.length, n</code></td><td>how many</td></tr>
-    <tr><td><code>.children()</code></td><td>the elements inside</td><td><code>have.value, v</code></td><td>an input's text</td></tr>
-    <tr><td><code>cy.contains('text')</code></td><td>finds by text</td><td><code>have.attr, 'src'</code> + <code>.and('include', …)</code></td><td>an attribute</td></tr>
-  </table>
-  <p class="bottomline">Find with ids we planned (#bulbasaur-card), not with styling classes.</p>
-  <aside class="notes">
-    <p class="plan"><b>The plan:</b> The Cypress commands and checks we'll use today.</p><p><code>.contain()</code> does not exist: it's <code>.contains()</code> or <code>.should('contain', …)</code> (Fix It 1).</p></aside>
-</section>
-
-<section class="slide code" data-seg="Code along: more searches" data-at="11">
-  <h2>More searches <span class="say">cypress/e2e/pokemon.cy.js</span></h2>
-  <div class="livepad" data-lesson="cypress-assertions" data-start="f1s3" data-steps="f2s1 f2s2" data-files="cypress/e2e/pokemon.cy.js src/App.jsx"></div>
-  <aside class="notes">
-    <p class="plan"><b>The plan:</b> We test more searches: several cards on the page, and the box clearing after each search.</p>
-    <p><b>** CODE ALONG, about 3 minutes. **</b></p>
-<!-- steps:cypress-assertions:f2 -->
-<table style="border-collapse:collapse;font-size:15px;margin:6px 0"><tr><th style="padding:4px 10px;border-bottom:1px solid #34405a;vertical-align:top">Press</th><th style="padding:4px 10px;border-bottom:1px solid #34405a;vertical-align:top">File</th><th style="padding:4px 10px;border-bottom:1px solid #34405a;vertical-align:top">Types</th><th style="padding:4px 10px;border-bottom:1px solid #34405a;vertical-align:top">Say</th></tr>
-<tr><td style="padding:4px 10px;border-bottom:1px solid #34405a;vertical-align:top"><b>N 1</b></td><td style="padding:4px 10px;border-bottom:1px solid #34405a;vertical-align:top"><code>cypress/e2e/pokemon.cy.js</code></td><td style="padding:4px 10px;border-bottom:1px solid #34405a;vertical-align:top"><code>it('should render MULTIPLE Pokemon cards', (…</code></td><td style="padding:4px 10px;border-bottom:1px solid #34405a;vertical-align:top">{enter} submits the form, like pressing Enter.</td></tr>
-<tr><td style="padding:4px 10px;border-bottom:1px solid #34405a;vertical-align:top"><b>N 2</b></td><td style="padding:4px 10px;border-bottom:1px solid #34405a;vertical-align:top"><code>cypress/e2e/pokemon.cy.js</code></td><td style="padding:4px 10px;border-bottom:1px solid #34405a;vertical-align:top"><code>it('clears the input after a search', () =&gt; {</code></td><td style="padding:4px 10px;border-bottom:1px solid #34405a;vertical-align:top">have.value checks what is in a box.</td></tr>
-</table>
-<!-- /steps -->
-  </aside>
-</section>
-
-<section class="slide code" data-seg="Code along: edge cases" data-at="14">
-  <h2>What must NOT happen <span class="say">cypress/e2e/pokemon.cy.js</span></h2>
-  <div class="livepad" data-lesson="cypress-assertions" data-start="f2s2" data-steps="f3s1 f3s2 f3s3" data-files="cypress/e2e/pokemon.cy.js src/App.jsx"></div>
-  <aside class="notes">
-    <p class="plan"><b>The plan:</b> We test what must NOT happen: empty searches, duplicate cards, and names that don't exist.</p>
-    <p><b>** CODE ALONG, about 5 minutes. **</b> ▶ Run tests at the end: all 8 green.</p>
-<!-- steps:cypress-assertions:f3 -->
-<table style="border-collapse:collapse;font-size:15px;margin:6px 0"><tr><th style="padding:4px 10px;border-bottom:1px solid #34405a;vertical-align:top">Press</th><th style="padding:4px 10px;border-bottom:1px solid #34405a;vertical-align:top">File</th><th style="padding:4px 10px;border-bottom:1px solid #34405a;vertical-align:top">Types</th><th style="padding:4px 10px;border-bottom:1px solid #34405a;vertical-align:top">Say</th></tr>
-<tr><td style="padding:4px 10px;border-bottom:1px solid #34405a;vertical-align:top"><b>N 1</b></td><td style="padding:4px 10px;border-bottom:1px solid #34405a;vertical-align:top"><code>cypress/e2e/pokemon.cy.js</code></td><td style="padding:4px 10px;border-bottom:1px solid #34405a;vertical-align:top"><code>it('does nothing on an empty search', () =&gt; {</code></td><td style="padding:4px 10px;border-bottom:1px solid #34405a;vertical-align:top">Empty box, Search: nothing may happen. Without the empty check the app asks the API for /pokemon/ and shows an alert. Give that wrong answer one second to come back, then check: no alerts.</td></tr>
-<tr><td style="padding:4px 10px;border-bottom:1px solid #34405a;vertical-align:top"><b>N 2</b></td><td style="padding:4px 10px;border-bottom:1px solid #34405a;vertical-align:top"><code>cypress/e2e/pokemon.cy.js</code></td><td style="padding:4px 10px;border-bottom:1px solid #34405a;vertical-align:top"><code>it('does not add the same Pokemon twice', ()…</code></td><td style="padding:4px 10px;border-bottom:1px solid #34405a;vertical-align:top">Bulbasaur twice, then Charizard. Once Charizard shows, the second Bulbasaur answer is back too: now count. [id="…"] finds every element with that id (#id stops at the first).</td></tr>
-<tr><td style="padding:4px 10px;border-bottom:1px solid #34405a;vertical-align:top"><b>N 3</b></td><td style="padding:4px 10px;border-bottom:1px solid #34405a;vertical-align:top"><code>cypress/e2e/pokemon.cy.js</code></td><td style="padding:4px 10px;border-bottom:1px solid #34405a;vertical-align:top"><code>it('alerts when a Pokemon does not exist', (…</code></td><td style="padding:4px 10px;border-bottom:1px solid #34405a;vertical-align:top">The same alert list as the empty search. pikachoo is not a Pokemon, so the real PokeAPI answers 404. If no alert ever comes, the test fails.</td></tr>
-</table>
-<!-- /steps -->
-    <p>Ask: "If I delete the duplicate guard from App.jsx, does this test fail?" Try it: delete <code>if (document.getElementById(`${data.name}-card`)) return</code> in App.jsx, ▶ Run tests: <b>red</b> (2 cards). Put it back: green. The Charizard search is what makes the test wait long enough.</p>
-  </aside>
-</section>
-
-<section class="slide" data-seg="Concept" data-at="18">
-  <h2>Reading a red test</h2>
-  <ol class="steps small">
-    <li><b>Which test?</b> The ✗ line names it</li>
-    <li><b>Which line?</b> The message names the selector or assertion</li>
-    <li><b>Test wrong or app wrong?</b> Do it by hand in the browser</li>
-    <li>Fix the one that is wrong, run again</li>
-  </ol>
-  <p class="bottomline">A red test is information, not a disaster.</p>
-  <aside class="notes">
-    <p class="plan"><b>The plan:</b> A routine for reading a red test: which test, which line, and is the test wrong or the app?</p><p>Show one: change 'have.value', '' to 'Bulbasaur' and run.</p></aside>
-</section>
-
-<section class="slide" data-seg="Concept" data-at="19">
-  <h2>Our tests talk to the real PokeAPI</h2>
-  <table class="dbt small">
-    <tr><th>The test searches</th><th>The PokeAPI answers</th><th>The test checks</th></tr>
-    <tr><td>Bulbasaur, Charizard</td><td>200: the Pokemon</td><td class="pk">a card appears</td></tr>
-    <tr><td>pikachoo</td><td>404: Not Found</td><td class="pk">the alert</td></tr>
-    <tr><td>(empty box)</td><td>/pokemon/ would answer a list, not a Pokemon</td><td class="pk">no alert may happen</td></tr>
-  </table>
-  <p class="bottomline">Real requests: the laptop needs internet, and Cypress waits (up to 4 s) for each answer.</p>
-  <aside class="notes">
-    <p class="plan"><b>The plan:</b> What the real PokeAPI sends back for each search our tests do.</p>
-    <p>Point at each row: what the test types, what comes back, what the test looks for.</p>
-    <p>Show it: open <code>https://pokeapi.co/api/v2/pokemon/pikachoo</code> in a new tab: "Not Found". That 404 is the alert test's answer.</p>
-  </aside>
-</section>
-
-<section class="slide" data-seg="Concept" data-at="21">
-  <h2>Break it on purpose</h2>
-  <table class="dbt small">
-    <tr><th>Delete this line in App.jsx</th><th>This test must go red</th></tr>
-    <tr><td><code>if (!name) return</code></td><td class="pk">does nothing on an empty search</td></tr>
-    <tr><td><code>if (document.getElementById(`${data.name}-card`)) return</code></td><td class="pk">does not add the same Pokemon twice</td></tr>
-    <tr><td><code>alert("Pokemon Does not Exist")</code></td><td class="pk">alerts when a Pokemon does not exist</td></tr>
-  </table>
-  <p class="bottomline">Green, break it, red, put it back, green. Now you can trust the test.</p>
-  <aside class="notes">
-    <p class="plan"><b>The plan:</b> We prove each edge-case test can fail by breaking the app on purpose.</p>
-    <p>Do one live: press <b>E</b>, open <code>src/App.jsx</code>, delete <code>if (!name) return</code>, ▶ Run tests: <b>red</b> on "does nothing on an empty search". Put it back, ▶: green.</p>
-    <p>Say: "A test you have never seen fail might be testing nothing."</p>
-  </aside>
-</section>
-
-<section class="slide" data-seg="Concept" data-at="23">
-  <h2>A test that can't fail tests nothing</h2>
-  <table class="dbt small">
-    <tr><th>Weak</th><th>Why it always passes</th><th>Strong</th></tr>
-    <tr><td><code>cy.get('#bulbasaur-card').should('have.length', 1)</code></td><td>#id finds only the first match; and it may count before the 2nd answer</td><td class="pk">search Charizard, wait for its card, then <code>[id="bulbasaur-card"]</code></td></tr>
-    <tr><td>click Search, then <code>cy.wrap(alerts).should('have.length', 0)</code></td><td>checks before any answer could come back</td><td class="pk"><code>cy.wait(1000)</code> first, then check</td></tr>
-    <tr><td><code>cy.on('window:alert', (t) =&gt; expect(t)…)</code></td><td>no alert = the expect never runs</td><td class="pk">collect alerts, <code>cy.wrap(alerts).should('include', …)</code></td></tr>
-  </table>
-  <p class="bottomline">Check: break the app on purpose. Does the test go red?</p>
-  <aside class="notes">
-    <p class="plan"><b>The plan:</b> A test that can't fail tests nothing: how to spot a weak test and make it strong.</p><p>Point at each row: Weak, then why, then Strong.</p><p>These are Fix It problems 7, 8 and 9: the checker breaks the app and expects your test to fail.</p></aside>
-</section>
-
-<section class="slide activity" data-seg="Activity: Fix it" data-at="25">
-  <h2>Activity: Fix it (assertions)</h2>
-  <div class="countdown" data-sec="480"></div>
-  <ol class="steps">
-    <li>Open <b>Fix it</b> → <b>Unit 3 · Lecture 2</b></li>
-    <li>The tests are broken (or too weak): read "What the tests said"</li>
-    <li>Fix, press <b>Fix</b>: <b>✅ Fixed!</b> or <b>❌ Still broken</b></li>
-    <li>Do 1–6. Fast? Try 7–10</li>
-  </ol>
-  <p class="muted small" style="margin-top:24px">Page: <a href="../fixit.html?lesson=cypress-assertions" target="_blank" rel="noopener">fixit.html?lesson=cypress-assertions</a></p>
-  <aside class="notes">
-    <p class="plan"><b>The plan:</b> Students fix broken or too-weak tests on their own. Problems 1 to 6.</p><p>8 minutes. The checks run the tests against the live PokeAPI, so students need internet.</p></aside>
-</section>
-
-<section class="slide" data-seg="Wrap up" data-at="33">
-  <h2>What happens to these tests in unit 4</h2>
-  <table class="dbt small">
-    <tr><th>Test</th><th>Unit 4.1 (useState)</th><th>Unit 4.2 (Pikachu on load)</th></tr>
-    <tr><td>heading, search, multiple, clears, duplicates, alert</td><td class="pk">still pass, untouched</td><td class="pk">still pass</td></tr>
-    <tr><td>starts empty</td><td>still passes</td><td>rewritten: Pikachu is there from the start</td></tr>
-  </table>
-  <p class="bottomline">We rewrite the page; the tests prove it still works.</p>
-  <aside class="notes">
-    <p class="plan"><b>The plan:</b> Which of these tests survive unit 4, and which ones we'll rewrite on purpose.</p><p>Say: "Next unit, every feature starts with a failing test."</p></aside>
-</section>
-
-<section class="slide" data-seg="Wrap up" data-at="36">
-  <h2>Homework, Part II</h2>
-  <ol class="steps small">
-    <li><b>Pokémon Theme Team Tests</b>: "Go back to your Pokémon Theme Team (or To-Do List React) project and add different spec files, each one dedicated to testing an independent feature of your project."</li>
-  </ol>
-  <p class="bottomline">Keep the tests to what exists: rendering the page and interacting with forms/requests.</p>
-  <aside class="notes">
-    <p class="plan"><b>The plan:</b> Walk through Homework Part II.</p><p>Curriculum note: "As you build Hooks, Components, and Router into future projects, come back and extend these same test suites."</p></aside>
-</section>
-
-</div>
-<script src="../shared/deck.js?v=3"></script>
-<script src="../shared/course.js?v=7"></script>
-<script src="../shared/course/create-vite-react.js?v=1"></script>
-<script src="../shared/course/react-vite.js?v=2"></script>
-<script src="../shared/course/async-requests.js?v=2"></script>
-<script src="../shared/course/cypress-react.js?v=2"></script>
-<script src="../shared/course/cypress-assertions.js?v=2"></script>
-<script src="../shared/filetree.js?v=2"></script>
-<script src="../shared/livepad.js?v=15"></script>
-<script src="../shared/cyrunner.js?v=6"></script>
+<body>
+<main>
+  <div class="tag">This page has moved</div>
+  <h1>These slides have a new home</h1>
+  <p>Code Platoon's lecture slides now live in the CodePlatoon GitHub organization. This page is here:</p>
+  <a class="go" id="go" href="https://codeplatoon.github.io/se-immersive-live-slides/intro-react/lecture-4-cypress-assertions/slides.html">https://codeplatoon.github.io/se-immersive-live-slides/intro-react/lecture-4-cypress-assertions/slides.html</a>
+  <p><b>Update your bookmark.</b> This old address will stop working soon.</p>
+  <p class="old" id="old"></p>
+  <p class="hub">All lectures: <a href="https://codeplatoon.github.io/se-immersive-live-slides/">https://codeplatoon.github.io/se-immersive-live-slides/</a></p>
+</main>
+<script>
+  { // keep the slide number (#12) and any ?query on the new link
+    const a = document.getElementById('go')
+    if (location.search || location.hash) { a.href = a.href.split(/[?#]/)[0] + location.search + location.hash; a.textContent = a.href }
+  }
+  document.getElementById('old').textContent = 'Old address: ' + location.href</script>
 </body>
 </html>

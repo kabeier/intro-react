@@ -3,247 +3,42 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Unit 4 · Lecture 2 · useEffect</title>
-<link rel="stylesheet" href="../shared/deck.css?v=2">
-<link rel="stylesheet" href="../shared/filetree.css?v=2">
-<link rel="stylesheet" href="../shared/livepad.css?v=9">
+<meta name="robots" content="noindex">
+<link rel="canonical" href="https://codeplatoon.github.io/se-immersive-live-slides/intro-react/lecture-6-hooks-useeffect/slides.html">
+<title>Moved · Code Platoon Lectures</title>
 <style>
-  .slide.code { padding: 60px 64px 36px; }
-  .slide.code h2 { font-size: 44px; margin: 0; display: flex; align-items: baseline; gap: 18px; }
-  .slide.code h2 .say { font: 500 22px var(--mono); color: var(--muted); }
-  .slide.code .livepad { flex: 1; height: auto; min-height: 0; }
+:root { --on-accent:#fff; --bg:#f6f7f9; --card:#fff; --ink:#1b2230; --muted:#5b6475; --accent:#1f5eff; --line:#dde1e8; }
+@media (prefers-color-scheme: dark) { :root { --bg:#12151b; --card:#1b2029; --ink:#e8ebf1; --muted:#9aa3b2; --accent:#7ea2ff; --line:#2c3341; --on-accent:#0b1020; } }
+* { box-sizing: border-box; }
+body { margin:0; min-height:100vh; display:grid; place-items:center; background:var(--bg); color:var(--ink);
+       font: 18px/1.55 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; padding:16px; }
+main { max-width:640px; width:100%; background:var(--card); border:1px solid var(--line); border-radius:14px; padding:36px 32px; }
+.tag { display:inline-block; font-size:13px; font-weight:600; letter-spacing:.06em; text-transform:uppercase; color:var(--accent); margin-bottom:8px; }
+h1 { font-size:30px; line-height:1.2; margin:0 0 12px; }
+p { margin:0 0 16px; color:var(--muted); }
+a.go { display:block; margin:20px 0; padding:16px 18px; border-radius:10px; background:var(--accent); color:var(--on-accent); text-decoration:none;
+       font-weight:600; word-break:break-all; }
+a.go:hover { filter:brightness(1.08); }
+.old { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size:14px; text-decoration:line-through; color:var(--muted); word-break:break-all; }
+.hub { font-size:16px; }
+.hub a { color:var(--accent); }
 </style>
 </head>
-<body data-minutes="40">
-<div class="stage">
-
-<section class="slide title" data-seg="Open" data-at="0">
-  <div class="kicker">Front-End · Unit 4: React Hooks · Lecture 2 of 2</div>
-  <h1>useEffect: work that happens after the page is drawn.</h1>
-  <p class="sub">Logging, a side effect on the page, and loading Pikachu when the app opens.</p>
-  <aside class="notes">
-    <p class="plan"><b>The plan:</b> Today we learn useEffect: work that runs after the page is drawn, ending with Pikachu loading when the app opens.</p>
-    <p><b>Before class</b>: <b>Ctrl+Shift+R</b>, <b>F</b>, <b>P</b>. Keep the Console panel in view: this lecture lives in it.</p>
-  </aside>
-</section>
-
-<section class="slide" data-seg="Concept" data-at="1">
-  <h2>Rendering vs effects</h2>
-  <div class="cols">
-    <div class="card blue"><h3>Rendering · <code>App()</code></h3><p>React calls your component to work out what the page should show, from its props and state.</p><p>Rendering must be <b>pure</b>: no requests, no timers, no changing the page yourself.</p></div>
-    <div class="card green"><h3>Effects · <code>useEffect()</code></h3><p>Code that runs <b>after</b> React has updated the page, to work with things outside React. Today:</p><ul><li>logging when the page mounts, and cleaning up</li><li>changing the page's background color (<code>document.body</code>)</li><li>fetching Pikachu from the PokeAPI</li></ul></div>
-  </div>
-  <p class="bottomline">Rendering decides what to show. Effects let your component talk to the outside world.</p>
-  <aside class="notes">
-    <p class="plan"><b>The plan:</b> Two kinds of code in a component: rendering, which works out what to show, and effects, which talk to the outside world.</p>
-    <p>Point at the blue card: "React calls App() whenever props or state change. Its only job is to return what the page should look like. Same state in, same JSX out."</p>
-    <p>Point at "pure": "So no API calls, no timers and no changing the page by hand in here. React may call App() many times."</p>
-    <p>Point at the green card: "Anything that reaches outside React goes in useEffect. It runs after React has updated the page."</p>
-    <p>Point at the three examples: "These are today's code-alongs, in order: a mount log with its cleanup, the background color, then loading Pikachu."</p>
-    <p>Say: "If it isn't drawing, and it isn't a reaction to a click, it's probably an effect."</p>
-  </aside>
-</section>
-
-<section class="slide code" data-seg="Code along: first effect" data-at="3">
-  <h2>Run code after the render <span class="say">src/App.jsx</span></h2>
-  <div class="livepad" data-lesson="hooks-useeffect" data-start="null" data-steps="f1s1 f1s2" data-files="src/App.jsx"></div>
-  <aside class="notes">
-    <p class="plan"><b>The plan:</b> Our first effect: log when the app starts and stops, and see why it runs twice in development.</p>
-    <p><b>** CODE ALONG, about 4 minutes. **</b> Press <b>A</b>; the Console shows <b>mounted, unmounted, mounted</b>.</p>
-<!-- steps:hooks-useeffect:f1 -->
-<table style="border-collapse:collapse;font-size:15px;margin:6px 0"><tr><th style="padding:4px 10px;border-bottom:1px solid #34405a;vertical-align:top">Press</th><th style="padding:4px 10px;border-bottom:1px solid #34405a;vertical-align:top">File</th><th style="padding:4px 10px;border-bottom:1px solid #34405a;vertical-align:top">Types</th><th style="padding:4px 10px;border-bottom:1px solid #34405a;vertical-align:top">Say</th></tr>
-<tr><td style="padding:4px 10px;border-bottom:1px solid #34405a;vertical-align:top"><b>N 1</b></td><td style="padding:4px 10px;border-bottom:1px solid #34405a;vertical-align:top"><code>src/App.jsx</code></td><td style="padding:4px 10px;border-bottom:1px solid #34405a;vertical-align:top"><code>import { useState, useEffect } from 'react'</code></td><td style="padding:4px 10px;border-bottom:1px solid #34405a;vertical-align:top">Import useEffect next to useState.</td></tr>
-<tr><td style="padding:4px 10px;border-bottom:1px solid #34405a;vertical-align:top"><b>N 2</b></td><td style="padding:4px 10px;border-bottom:1px solid #34405a;vertical-align:top"><code>src/App.jsx</code></td><td style="padding:4px 10px;border-bottom:1px solid #34405a;vertical-align:top"><code>useEffect(() =&gt; {</code></td><td style="padding:4px 10px;border-bottom:1px solid #34405a;vertical-align:top">Watch the Console: mounted, unmounted, mounted. That is StrictMode in development: React mounts twice to check the cleanup works. In production it runs once.</td></tr>
-</table>
-<!-- /steps -->
-    <table style="border-collapse:collapse;font-size:15px;margin:6px 0">
-      <tr><th style="padding:4px 10px;border-bottom:1px solid #34405a">Console line</th><th style="padding:4px 10px;border-bottom:1px solid #34405a">Why</th></tr>
-      <tr><td style="padding:4px 10px">page mounted</td><td style="padding:4px 10px">the effect ran after the first render</td></tr>
-      <tr><td style="padding:4px 10px">page unmounted</td><td style="padding:4px 10px">StrictMode (development only) runs the cleanup on purpose…</td></tr>
-      <tr><td style="padding:4px 10px">page mounted</td><td style="padding:4px 10px">…and the effect again: your cleanup must undo the effect</td></tr>
-    </table>
-  </aside>
-</section>
-
-<section class="slide" data-seg="Concept" data-at="7">
-  <h2>The dependency array decides when</h2>
-  <table class="dbt small">
-    <tr><th>Array</th><th>Runs after</th><th>Use it for</th></tr>
-    <tr><td class="pk"><code>[]</code></td><td>the first render only</td><td>start-up work: load data</td></tr>
-    <tr><td class="pk"><code>[count]</code></td><td>the first render, and whenever count changes</td><td>keep something in sync with a value</td></tr>
-    <tr><td>(no array)</td><td>every render</td><td>rarely what you want</td></tr>
-  </table>
-  <p class="bottomline">List every value the effect reads.</p>
-  <aside class="notes">
-    <p class="plan"><b>The plan:</b> The dependency array decides when an effect runs again.</p><p>Setting a value that is in the array, inside the effect = an endless loop.</p></aside>
-</section>
-
-<section class="slide code" data-seg="Code along: tracking" data-at="9">
-  <h2>Track a value <span class="say">src/App.jsx</span></h2>
-  <div class="livepad" data-lesson="hooks-useeffect" data-start="f1s2" data-steps="f2s1" data-files="src/App.jsx"></div>
-  <aside class="notes">
-    <p class="plan"><b>The plan:</b> We log the list every time it changes, by putting it in the dependency array.</p>
-    <p><b>** CODE ALONG, about 2 minutes. **</b> Search and remove: the Console logs the list each time.</p>
-<!-- steps:hooks-useeffect:f2 -->
-<table style="border-collapse:collapse;font-size:15px;margin:6px 0"><tr><th style="padding:4px 10px;border-bottom:1px solid #34405a;vertical-align:top">Press</th><th style="padding:4px 10px;border-bottom:1px solid #34405a;vertical-align:top">File</th><th style="padding:4px 10px;border-bottom:1px solid #34405a;vertical-align:top">Types</th><th style="padding:4px 10px;border-bottom:1px solid #34405a;vertical-align:top">Say</th></tr>
-<tr><td style="padding:4px 10px;border-bottom:1px solid #34405a;vertical-align:top"><b>N 1</b></td><td style="padding:4px 10px;border-bottom:1px solid #34405a;vertical-align:top"><code>src/App.jsx</code></td><td style="padding:4px 10px;border-bottom:1px solid #34405a;vertical-align:top"><code>useEffect(() =&gt; {</code></td><td style="padding:4px 10px;border-bottom:1px solid #34405a;vertical-align:top">Search a Pokemon: the Console logs the new list. Remove one: it logs again.</td></tr>
-</table>
-<!-- /steps -->
-  </aside>
-</section>
-
-<section class="slide" data-seg="Concept" data-at="11">
-  <h2>Mount, update, unmount</h2>
-  <table class="dbt small">
-    <tr><th>Moment</th><th>What happens</th><th>Effect</th></tr>
-    <tr><td><b>Mount</b></td><td>the component appears</td><td>effects run (all of them)</td></tr>
-    <tr><td><b>Update</b></td><td>state or props changed, it renders again</td><td>effects whose dependencies changed run again (cleanup first)</td></tr>
-    <tr><td><b>Unmount</b></td><td>the component leaves the page</td><td>every cleanup runs</td></tr>
-  </table>
-  <p class="bottomline">Think "keep in sync with these values", not "on mount".</p>
-  <aside class="notes">
-    <p class="plan"><b>The plan:</b> The three moments in a component's life: mount, update, unmount.</p><p>Unmount shows up in a future lecture, when pages (the router) come and go.</p></aside>
-</section>
-
-<section class="slide code" data-seg="Code along: side effect" data-at="13">
-  <h2>A visible side effect <span class="say">home.cy.js · src/App.jsx</span></h2>
-  <div class="livepad" data-lesson="hooks-useeffect" data-start="f2s1" data-steps="f3s1 f3s2" data-files="cypress/e2e/home.cy.js src/App.jsx"></div>
-  <aside class="notes">
-    <p class="plan"><b>The plan:</b> We change the page background on every click, test first: a real side effect.</p>
-    <p><b>** CODE ALONG, about 3 minutes. **</b> Red after N 1, green after N 2. Click "Click me!" in the live app: the colors cycle.</p>
-<!-- steps:hooks-useeffect:f3 -->
-<table style="border-collapse:collapse;font-size:15px;margin:6px 0"><tr><th style="padding:4px 10px;border-bottom:1px solid #34405a;vertical-align:top">Press</th><th style="padding:4px 10px;border-bottom:1px solid #34405a;vertical-align:top">File</th><th style="padding:4px 10px;border-bottom:1px solid #34405a;vertical-align:top">Types</th><th style="padding:4px 10px;border-bottom:1px solid #34405a;vertical-align:top">Say</th></tr>
-<tr><td style="padding:4px 10px;border-bottom:1px solid #34405a;vertical-align:top"><b>N 1</b></td><td style="padding:4px 10px;border-bottom:1px solid #34405a;vertical-align:top"><code>cypress/e2e/home.cy.js</code></td><td style="padding:4px 10px;border-bottom:1px solid #34405a;vertical-align:top"><code>it('changes the background when you click', …</code></td><td style="padding:4px 10px;border-bottom:1px solid #34405a;vertical-align:top">Test first: one click → light green. Red for now.</td></tr>
-<tr><td style="padding:4px 10px;border-bottom:1px solid #34405a;vertical-align:top"><b>N 2</b></td><td style="padding:4px 10px;border-bottom:1px solid #34405a;vertical-align:top"><code>src/App.jsx</code></td><td style="padding:4px 10px;border-bottom:1px solid #34405a;vertical-align:top"><code>useEffect(() =&gt; {</code></td><td style="padding:4px 10px;border-bottom:1px solid #34405a;vertical-align:top">Every click changes count; the effect picks the next color. % wraps around after the last color.</td></tr>
-</table>
-<!-- /steps -->
-  </aside>
-</section>
-
-<section class="slide" data-seg="Concept" data-at="17">
-  <h2>Decide the new behaviour, then change the tests</h2>
-  <table class="dbt small">
-    <tr><th>Test</th><th>Before</th><th>After Pikachu loads on start</th></tr>
-    <tr><td>starts with an empty poke container</td><td>0 cards</td><td class="pk">renamed: should render the Pikachu card on load (1 card)</td></tr>
-    <tr><td>does nothing on an empty search</td><td>no request to /pokemon/</td><td>untouched: it counts requests, not cards</td></tr>
-    <tr><td>every other test</td><td>green</td><td>untouched, still green</td></tr>
-  </table>
-  <p class="bottomline">A planned change updates its tests first. An unplanned red test is a bug.</p>
-  <aside class="notes">
-    <p class="plan"><b>The plan:</b> Before we change the app, we decide the new behaviour and change the tests.</p><p>This is the rewrite we promised in unit 3.</p></aside>
-</section>
-
-<section class="slide code" data-seg="Code along: Pikachu" data-at="18">
-  <h2>Load Pikachu when the app opens <span class="say">home.cy.js · src/App.jsx</span></h2>
-  <div class="livepad" data-lesson="hooks-useeffect" data-start="f3s2" data-steps="f4s3 f4s6 f4s7" data-files="src/App.jsx cypress/e2e/home.cy.js cypress/e2e/pokemon.cy.js"></div>
-  <aside class="notes">
-    <p class="plan"><b>The plan:</b> We load Pikachu when the app opens: the test first, then the effect, then a cleanup for late answers.</p>
-    <p><b>** CODE ALONG, about 6 minutes. **</b> The test changes first (N 1: red), then the effect (N 2–3: green).</p>
-<!-- steps:hooks-useeffect:f4 -->
-<table style="border-collapse:collapse;font-size:15px;margin:6px 0"><tr><th style="padding:4px 10px;border-bottom:1px solid #34405a;vertical-align:top">Press</th><th style="padding:4px 10px;border-bottom:1px solid #34405a;vertical-align:top">File</th><th style="padding:4px 10px;border-bottom:1px solid #34405a;vertical-align:top">Types</th><th style="padding:4px 10px;border-bottom:1px solid #34405a;vertical-align:top">Say</th></tr>
-<tr><td style="padding:4px 10px;border-bottom:1px solid #34405a;vertical-align:top"><b>N 1</b></td><td style="padding:4px 10px;border-bottom:1px solid #34405a;vertical-align:top"><code>cypress/e2e/home.cy.js</code></td><td style="padding:4px 10px;border-bottom:1px solid #34405a;vertical-align:top"><code>it('should render the Pikachu card on load',…</code></td><td style="padding:4px 10px;border-bottom:1px solid #34405a;vertical-align:top">The planned rewrite from unit 3: the page now starts with Pikachu. Red until we build it.</td></tr>
-<tr><td style="padding:4px 10px;border-bottom:1px solid #34405a;vertical-align:top"><b>N 2</b></td><td style="padding:4px 10px;border-bottom:1px solid #34405a;vertical-align:top"><code>src/App.jsx</code></td><td style="padding:4px 10px;border-bottom:1px solid #34405a;vertical-align:top"><code>useEffect(() =&gt; {</code></td><td style="padding:4px 10px;border-bottom:1px solid #34405a;vertical-align:top">Fetch Pikachu after the first render. Watch the Network tab: two requests in development (StrictMode). addPokemonData skips the duplicate, but there is a better way.<br><b>⚠ For now (not the final way):</b> No cleanup yet: in development StrictMode runs this twice, and a late answer could still change state. Fixed in: the next step (the ignore flag).</td></tr>
-<tr><td style="padding:4px 10px;border-bottom:1px solid #34405a;vertical-align:top"><b>N 3</b></td><td style="padding:4px 10px;border-bottom:1px solid #34405a;vertical-align:top"><code>src/App.jsx</code></td><td style="padding:4px 10px;border-bottom:1px solid #34405a;vertical-align:top"><code>let ignore = false</code></td><td style="padding:4px 10px;border-bottom:1px solid #34405a;vertical-align:top">The cleanup sets ignore: an answer that arrives after the cleanup is thrown away. This is the pattern from react.dev for requests in effects. Run every test: green.<br><b>✓ The right way:</b> replaces No cleanup yet: in development StrictMode runs this twice, and a late answer could still change state.</td></tr>
-</table>
-<!-- /steps -->
-  </aside>
-</section>
-
-<section class="slide" data-seg="Concept" data-at="24">
-  <h2>Why the ignore flag?</h2>
-  <div class="cols">
-    <pre style="font-size:20px">useEffect(() =&gt; {
-  let ignore = false  <span class="c">// 1</span>
-  axios.get('…/pokemon/pikachu')
-    .then((response) =&gt; {
-      <span class="c">// 3</span>
-      if (!ignore) addPokemonData(response.data)
-    })
-  return () =&gt; { ignore = true }  <span class="c">// 2</span>
-}, [])</pre>
-    <div>
-      <p><b>The problem:</b> an answer can arrive <b>after</b> React has thrown that effect away.</p>
-      <ol class="steps">
-        <li>The effect runs and asks for Pikachu. <code>ignore</code> is <code>false</code>.</li>
-        <li>React cleans the effect up (StrictMode does this once in development). The cleanup sets <code>ignore = true</code>.</li>
-        <li>The answer arrives. <code>ignore</code> is <code>true</code>, so we skip it.</li>
-      </ol>
-    </div>
-  </div>
-  <p class="bottomline">Each run of the effect has its own ignore. Only the newest run may change state.</p>
-  <aside class="notes">
-    <p class="plan"><b>The plan:</b> Read the ignore code from slide 9 one numbered step at a time: what happens to an answer that comes back late.</p>
-    <p>Point at <b>1</b> in the code, then step 1: "Every time the effect runs, it makes a new ignore, set to false, and sends the request."</p>
-    <p>Point at <b>2</b>: "The function we return is the cleanup. React calls it when it throws this effect away. In development StrictMode does that once on purpose, which is why we saw mounted, unmounted, mounted."</p>
-    <p>Point at <b>3</b>: "When the answer finally comes back, we check this run's ignore. If the effect was cleaned up, we throw the answer away."</p>
-    <p>Say: "Without it, an old, slow answer can land after a newer one and overwrite it. Here addPokemonData already skips a duplicate Pikachu, but when the request depends on something that changes, like the id in the router lectures, an old answer would show the wrong Pokemon."</p>
-    <p>This is react.dev's pattern for requests in effects. <b>Different from the curriculum</b> (until merged): it fetched with no cleanup.</p>
-  </aside>
-</section>
-
-<section class="slide" data-seg="Concept" data-at="26">
-  <h2>When NOT to use an effect</h2>
-  <table class="dbt small">
-    <tr><th>Situation</th><th>Use</th></tr>
-    <tr><td>Something happens because the user clicked</td><td>the click handler</td></tr>
-    <tr><td>A value you can compute from state</td><td>compute it while rendering (no state, no effect)</td></tr>
-    <tr><td>Keep something <b>outside</b> React in sync (body color, title, a timer), or load data</td><td class="pk">useEffect</td></tr>
-  </table>
-  <p class="bottomline">Effects are for the outside world.</p>
-  <aside class="notes">
-    <p class="plan"><b>The plan:</b> When NOT to use an effect.</p><p>The background color could also be set in the click handler; we use an effect because it follows count wherever it changes.</p></aside>
-</section>
-
-<section class="slide activity" data-seg="Activity: Fix it" data-at="28">
-  <h2>Activity: Fix it (useEffect)</h2>
-  <div class="countdown" data-sec="360"></div>
-  <ol class="steps">
-    <li>Open <b>Fix it</b> → <b>Unit 4 · Lecture 2</b></li>
-    <li>Watch the <b>Console</b>: effects talk there</li>
-    <li>Fix, press <b>Fix</b>: all 12 tests must pass</li>
-    <li>Do 1–6. Fast? Try 7–10</li>
-  </ol>
-  <p class="muted small" style="margin-top:24px">Page: <a href="../fixit.html?lesson=hooks-useeffect" target="_blank" rel="noopener">fixit.html?lesson=hooks-useeffect</a></p>
-  <aside class="notes">
-    <p class="plan"><b>The plan:</b> Students fix broken effects on their own, watching the Console. Problems 1 to 6.</p><p>6 minutes. Problem 6 is the StrictMode double request.</p></aside>
-</section>
-
-<section class="slide" data-seg="Wrap up" data-at="35">
-  <h2>Mental model</h2>
-  <ul>
-    <li>Render = pure: state in, JSX out</li>
-    <li>Effect = after render: sync with the outside world</li>
-    <li>Dependencies = the values the effect reads</li>
-    <li>Cleanup = undo, and ignore late answers</li>
-  </ul>
-  <p class="bottomline">Next unit: split App into components.</p>
-  <aside class="notes">
-    <p class="plan"><b>The plan:</b> The mental model: render is pure, effects happen after, dependencies say when.</p><p>App.jsx is getting long: that is the motivation for components.</p></aside>
-</section>
-
-<section class="slide" data-seg="Wrap up" data-at="37">
-  <h2>Homework, Part II</h2>
-  <ol class="steps small">
-    <li><b>Reading: Beginning React.js</b> (Chapter 10)</li>
-    <li><b>Refactor Previous Assignments</b>: "Refactor yesterday's assignments to utilize useState and useEffect"</li>
-  </ol>
-  <p class="bottomline">Links are on the class site.</p>
-  <aside class="notes">
-    <p class="plan"><b>The plan:</b> Walk through Homework Part II.</p><p>Good refactor targets: the Theme Team's cards and the To-Do list become state.</p></aside>
-</section>
-
-</div>
-<script src="../shared/deck.js?v=3"></script>
-<script src="../shared/course.js?v=7"></script>
-<script src="../shared/course/create-vite-react.js?v=1"></script>
-<script src="../shared/course/react-vite.js?v=2"></script>
-<script src="../shared/course/async-requests.js?v=2"></script>
-<script src="../shared/course/cypress-react.js?v=2"></script>
-<script src="../shared/course/cypress-assertions.js?v=2"></script>
-<script src="../shared/course/hooks-usestate.js?v=2"></script>
-<script src="../shared/course/hooks-useeffect.js?v=3"></script>
-<script src="../shared/filetree.js?v=2"></script>
-<script src="../shared/livepad.js?v=15"></script>
-<script src="../shared/cyrunner.js?v=6"></script>
+<body>
+<main>
+  <div class="tag">This page has moved</div>
+  <h1>These slides have a new home</h1>
+  <p>Code Platoon's lecture slides now live in the CodePlatoon GitHub organization. This page is here:</p>
+  <a class="go" id="go" href="https://codeplatoon.github.io/se-immersive-live-slides/intro-react/lecture-6-hooks-useeffect/slides.html">https://codeplatoon.github.io/se-immersive-live-slides/intro-react/lecture-6-hooks-useeffect/slides.html</a>
+  <p><b>Update your bookmark.</b> This old address will stop working soon.</p>
+  <p class="old" id="old"></p>
+  <p class="hub">All lectures: <a href="https://codeplatoon.github.io/se-immersive-live-slides/">https://codeplatoon.github.io/se-immersive-live-slides/</a></p>
+</main>
+<script>
+  { // keep the slide number (#12) and any ?query on the new link
+    const a = document.getElementById('go')
+    if (location.search || location.hash) { a.href = a.href.split(/[?#]/)[0] + location.search + location.hash; a.textContent = a.href }
+  }
+  document.getElementById('old').textContent = 'Old address: ' + location.href</script>
 </body>
 </html>

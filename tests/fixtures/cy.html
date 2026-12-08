@@ -1,25 +1,44 @@
-<!DOCTYPE html>
-<html lang="en"><head><meta charset="utf-8"><title>cy</title>
-<link rel="stylesheet" href="../../shared/livepad.css"></head>
-<body><div id="pad"></div>
-<script src="../../shared/course.js"></script>
-<script src="../../shared/livepad.js"></script>
-<script src="../../shared/cyrunner.js"></script>
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<link rel="canonical" href="https://codeplatoon.github.io/se-immersive-live-slides/intro-react/tests/fixtures/cy.html">
+<title>Moved · Code Platoon Lectures</title>
+<style>
+:root { --on-accent:#fff; --bg:#f6f7f9; --card:#fff; --ink:#1b2230; --muted:#5b6475; --accent:#1f5eff; --line:#dde1e8; }
+@media (prefers-color-scheme: dark) { :root { --bg:#12151b; --card:#1b2029; --ink:#e8ebf1; --muted:#9aa3b2; --accent:#7ea2ff; --line:#2c3341; --on-accent:#0b1020; } }
+* { box-sizing: border-box; }
+body { margin:0; min-height:100vh; display:grid; place-items:center; background:var(--bg); color:var(--ink);
+       font: 18px/1.55 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; padding:16px; }
+main { max-width:640px; width:100%; background:var(--card); border:1px solid var(--line); border-radius:14px; padding:36px 32px; }
+.tag { display:inline-block; font-size:13px; font-weight:600; letter-spacing:.06em; text-transform:uppercase; color:var(--accent); margin-bottom:8px; }
+h1 { font-size:30px; line-height:1.2; margin:0 0 12px; }
+p { margin:0 0 16px; color:var(--muted); }
+a.go { display:block; margin:20px 0; padding:16px 18px; border-radius:10px; background:var(--accent); color:var(--on-accent); text-decoration:none;
+       font-weight:600; word-break:break-all; }
+a.go:hover { filter:brightness(1.08); }
+.old { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size:14px; text-decoration:line-through; color:var(--muted); word-break:break-all; }
+.hub { font-size:16px; }
+.hub a { color:var(--accent); }
+</style>
+</head>
+<body>
+<main>
+  <div class="tag">This page has moved</div>
+  <h1>These slides have a new home</h1>
+  <p>Code Platoon's lecture slides now live in the CodePlatoon GitHub organization. This page is here:</p>
+  <a class="go" id="go" href="https://codeplatoon.github.io/se-immersive-live-slides/intro-react/tests/fixtures/cy.html">https://codeplatoon.github.io/se-immersive-live-slides/intro-react/tests/fixtures/cy.html</a>
+  <p><b>Update your bookmark.</b> This old address will stop working soon.</p>
+  <p class="old" id="old"></p>
+  <p class="hub">All lectures: <a href="https://codeplatoon.github.io/se-immersive-live-slides/">https://codeplatoon.github.io/se-immersive-live-slides/</a></p>
+</main>
 <script>
-  window.APP = '<!doctype html><html><head><title>t</title></head><body><header><h1>Pokemon Project</h1></header>' +
-    '<form><input id="pokemon-name" name="name"><button type="submit">Search</button></form><div id="poke-container"></div>' +
-    '<button id="warn" type="button">warn</button><img id="pic" src="https://example.com/front_default.png" alt="x">' +
-    '<script>document.querySelector("form").addEventListener("submit", (e) => { e.preventDefault(); const n = document.querySelector("#pokemon-name").value;' +
-    ' const d = document.createElement("div"); d.id = n + "-card"; d.textContent = n; document.querySelector("#poke-container").append(d); e.target.reset() });' +
-    'document.querySelector("#warn").addEventListener("click", () => alert("Pokemon Does not Exist"));' +
-    'document.querySelector("#poke-container").insertAdjacentHTML("afterend", "<button id=\\"f\\">fetch</button><button id=\\"x\\">xhr</button><p id=\\"out\\"></p>");' +
-    'document.querySelector("#f").onclick = async () => { const r = await fetch("https://pokeapi.co/api/v2/pokemon/pikachu"); document.querySelector("#out").textContent = r.status + " " + (await r.json()).name };' +
-    'document.querySelector("#out").insertAdjacentHTML("afterend", "<button id=\\"boom\\">boom</button><button id=\\"rej\\">rej</button>");' +
-    'document.querySelector("#boom").onclick = () => { null.x };' +
-    'document.querySelector("#rej").onclick = () => { Promise.reject(new Error("Request failed with status code 404")) };' +
-    'document.querySelector("#x").onclick = () => { const q = new XMLHttpRequest(); q.open("GET", "https://pokeapi.co/api/v2/pokemon/bulbasaur"); q.onloadend = () => { document.querySelector("#out").textContent = q.status + " " + JSON.parse(q.responseText).name }; q.send() }' +
-    '<\/script></body></html>'
-  window.pad = Livepad.mount(document.getElementById('pad'), { files: { 'index.html': APP }, editable: true })
-  window.runSpec = (spec, opts) => CyRunner.run({ pad: window.pad.pad, spec, ...(opts || {}) })
-</script>
-</body></html>
+  { // keep the slide number (#12) and any ?query on the new link
+    const a = document.getElementById('go')
+    if (location.search || location.hash) { a.href = a.href.split(/[?#]/)[0] + location.search + location.hash; a.textContent = a.href }
+  }
+  document.getElementById('old').textContent = 'Old address: ' + location.href</script>
+</body>
+</html>

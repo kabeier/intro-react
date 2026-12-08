@@ -1,63 +1,44 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Live app</title>
+<meta name="robots" content="noindex">
+<link rel="canonical" href="https://codeplatoon.github.io/se-immersive-live-slides/intro-react/shared/popout.html">
+<title>Moved · Code Platoon Lectures</title>
 <style>
-  :root { --bar: #2b2b2b; --text: #ddd; }
-  html, body { margin: 0; height: 100%; background: #fff; }
-  body { display: flex; flex-direction: column; font: 600 15px/1 system-ui, sans-serif; }
-  .pop-bar { background: var(--bar); color: var(--text); padding: 8px 12px; display: flex; gap: 12px; align-items: center; }
-  .pop-title { flex: 1; }
-  .pop-hint { color: #9d9d9d; font-weight: 400; }
-  .pop-addr { flex: 2; min-width: 0; padding: 4px 10px; border: 0; border-radius: 12px; background: #eef0f3; color: #333; font: 13px ui-monospace, monospace; }
-  .pop-addr:focus { outline: 2px solid #8ab4f8; background: #fff; }
-  iframe { flex: 1; width: 100%; border: 0; background: #fff; }
-  .waiting { padding: 24px; color: #555; font: 18px system-ui, sans-serif; }
+:root { --on-accent:#fff; --bg:#f6f7f9; --card:#fff; --ink:#1b2230; --muted:#5b6475; --accent:#1f5eff; --line:#dde1e8; }
+@media (prefers-color-scheme: dark) { :root { --bg:#12151b; --card:#1b2029; --ink:#e8ebf1; --muted:#9aa3b2; --accent:#7ea2ff; --line:#2c3341; --on-accent:#0b1020; } }
+* { box-sizing: border-box; }
+body { margin:0; min-height:100vh; display:grid; place-items:center; background:var(--bg); color:var(--ink);
+       font: 18px/1.55 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; padding:16px; }
+main { max-width:640px; width:100%; background:var(--card); border:1px solid var(--line); border-radius:14px; padding:36px 32px; }
+.tag { display:inline-block; font-size:13px; font-weight:600; letter-spacing:.06em; text-transform:uppercase; color:var(--accent); margin-bottom:8px; }
+h1 { font-size:30px; line-height:1.2; margin:0 0 12px; }
+p { margin:0 0 16px; color:var(--muted); }
+a.go { display:block; margin:20px 0; padding:16px 18px; border-radius:10px; background:var(--accent); color:var(--on-accent); text-decoration:none;
+       font-weight:600; word-break:break-all; }
+a.go:hover { filter:brightness(1.08); }
+.old { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size:14px; text-decoration:line-through; color:var(--muted); word-break:break-all; }
+.hub { font-size:16px; }
+.hub a { color:var(--accent); }
 </style>
 </head>
 <body>
-<div class="pop-bar"><span class="pop-title">Live app · waiting for the slides…</span><input class="pop-addr" hidden spellcheck="false" autocomplete="off" aria-label="Address" title="Type a path, like /pokemon/25, and press Enter"><span class="pop-hint">Right-click → Inspect for DevTools</span></div>
-<iframe title="Live app"></iframe>
+<main>
+  <div class="tag">This page has moved</div>
+  <h1>These slides have a new home</h1>
+  <p>Code Platoon's lecture slides now live in the CodePlatoon GitHub organization. This page is here:</p>
+  <a class="go" id="go" href="https://codeplatoon.github.io/se-immersive-live-slides/intro-react/shared/popout.html">https://codeplatoon.github.io/se-immersive-live-slides/intro-react/shared/popout.html</a>
+  <p><b>Update your bookmark.</b> This old address will stop working soon.</p>
+  <p class="old" id="old"></p>
+  <p class="hub">All lectures: <a href="https://codeplatoon.github.io/se-immersive-live-slides/">https://codeplatoon.github.io/se-immersive-live-slides/</a></p>
+</main>
 <script>
-  // Shows the live app of the slide that is open in the deck (same browser).
-  const channel = new BroadcastChannel('livepad')
-  const frame = document.querySelector('iframe')
-  const title = document.querySelector('.pop-title')
-  const addr = document.querySelector('.pop-addr')
-  let last = null
-  const showPath = (p) => { if (document.activeElement !== addr) addr.value = 'localhost:5173' + (p || '/') }
-  // Type a path + Enter: the slide loads that page, and sends it back here.
-  addr.addEventListener('keydown', (e) => {
-    if (e.key === 'Enter') { e.preventDefault(); channel.postMessage({ type: 'go', path: addr.value }); addr.blur() }
-  })
-  channel.onmessage = (e) => {
-    const d = e.data || {}
-    if (d.type === 'ping') channel.postMessage({ type: 'hello' })
-    if (d.type !== 'doc') return
-    title.textContent = 'Live app' + (d.slide ? ' · slide ' + d.slide : '')
-    addr.hidden = !d.addr
-    showPath(d.path)
-    if (d.doc !== last) { last = d.doc; frame.srcdoc = d.doc }
+  { // keep the slide number (#12) and any ?query on the new link
+    const a = document.getElementById('go')
+    if (location.search || location.hash) { a.href = a.href.split(/[?#]/)[0] + location.search + location.hash; a.textContent = a.href }
   }
-  // The window title follows the page's <title>, like a real browser tab.
-  frame.addEventListener('load', () => {
-    let t = ''
-    try { t = frame.contentDocument.title } catch {}
-    document.title = t || 'Live app'
-  })
-  channel.postMessage({ type: 'hello' })
-  // A form submit nobody prevented: reload, like a real browser.
-  addEventListener('message', (e) => {
-    if (e.source === frame.contentWindow && e.data && e.data.type === 'livepad-reload') { frame.removeAttribute('srcdoc'); frame.srcdoc = last }
-    if (e.source === frame.contentWindow && e.data && e.data.type === 'livepad-path') showPath(e.data.path) // the app's router moved
-  })
-  const save = () => {
-    try { localStorage.setItem('livepad-popout-geom', JSON.stringify({ w: outerWidth, h: outerHeight, x: screenX, y: screenY })) } catch {}
-  }
-  addEventListener('resize', save)
-  addEventListener('pagehide', () => { save(); channel.postMessage({ type: 'bye' }) })
-</script>
+  document.getElementById('old').textContent = 'Old address: ' + location.href</script>
 </body>
 </html>
